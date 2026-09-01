@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Python の生成器が作る中間物
+__pycache__/
+*.pyc
+
+# Claude Design のキャンバスは gen.py と canvas.json から再生成できる。
+# 3MB近い編集器バンドルを含むのでコミットしない。
+design/scurrigo-character-and-store.html
+
+# 作業用のプレビュー
+design/preview.html

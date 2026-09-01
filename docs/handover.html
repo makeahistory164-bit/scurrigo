@@ -1,0 +1,410 @@
+<title>SCURRIGO 引き継ぎ書</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+
+<style>
+:root{
+  --ground:#f4f8f4; --panel:#ffffff; --panel-2:#eaf0ea;
+  --ink:#16211b; --ink-2:#3d4c44; --muted:#62726a;
+  --rule:#dbe4dd; --rule-2:#c2cec6;
+  --accent:#1b6b4c; --accent-soft:#dcede4;
+  --warm:#a9663a; --warm-soft:#f6e9df;
+  --stop:#9a3b34; --stop-soft:#f7e3e1;
+  --shadow:0 1px 2px rgba(22,33,27,.05), 0 10px 28px -20px rgba(22,33,27,.3);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0f1512; --panel:#161d19; --panel-2:#1d251f;
+    --ink:#e7eee8; --ink-2:#bac7be; --muted:#8b9a90;
+    --rule:#27322c; --rule-2:#38443a;
+    --accent:#63cb9c; --accent-soft:#163025;
+    --warm:#d9a273; --warm-soft:#2c2118;
+    --stop:#e2897f; --stop-soft:#33201e;
+    --shadow:0 1px 2px rgba(0,0,0,.45), 0 10px 28px -20px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0f1512; --panel:#161d19; --panel-2:#1d251f;
+  --ink:#e7eee8; --ink-2:#bac7be; --muted:#8b9a90;
+  --rule:#27322c; --rule-2:#38443a;
+  --accent:#63cb9c; --accent-soft:#163025;
+  --warm:#d9a273; --warm-soft:#2c2118;
+  --stop:#e2897f; --stop-soft:#33201e;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 10px 28px -20px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;
+  font-size:15.5px;line-height:1.85;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance;margin:0}
+a{color:var(--accent)}
+a:hover{color:var(--ink)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em}
+
+.shell{max-width:1140px;margin:0 auto;padding:0 24px 100px;display:grid;
+  grid-template-columns:194px minmax(0,1fr);gap:52px;align-items:start}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}}
+
+nav{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:40px 0;font-size:12.5px;line-height:1.5}
+@media (max-width:900px){nav{position:static;max-height:none;padding-bottom:10px;border-bottom:1px solid var(--rule)}}
+nav .lbl{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+@media (max-width:900px){nav ul{flex-direction:row;flex-wrap:wrap;gap:2px 14px}}
+nav a{display:block;text-decoration:none;color:var(--muted);padding:3px 0;transition:color .15s}
+nav a:hover,nav a.on{color:var(--accent);font-weight:700}
+
+header{padding:56px 0 36px;border-bottom:2px solid var(--ink)}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--muted);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--warm);flex:none}
+h1{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:900;
+  font-size:clamp(34px,6vw,54px);line-height:1.08;margin:16px 0 0}
+.lede{max-width:62ch;color:var(--ink-2);margin-top:18px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:1px;
+  background:var(--rule);border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin-top:32px}
+.stats div{background:var(--panel);padding:14px 16px}
+.stats dt{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.stats dd{margin:0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.4}
+
+section{padding-top:60px;scroll-margin-top:20px}
+.sh{border-bottom:1px solid var(--rule-2);padding-bottom:10px;margin-bottom:26px}
+h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:clamp(20px,3vw,26px);line-height:1.3}
+.sh p{margin:6px 0 0;font-size:13.5px;color:var(--muted);max-width:70ch}
+h3{font-weight:700;font-size:16px;margin:30px 0 12px}
+h3:first-child{margin-top:0}
+p{margin:0 0 15px;max-width:70ch}
+section p:last-child{margin-bottom:0}
+ul.plain{margin:0 0 16px;padding-left:1.2em;max-width:70ch}
+ul.plain li{margin-bottom:6px}
+ul.plain li::marker{color:var(--rule-2)}
+
+pre{margin:0 0 20px;padding:18px 20px;background:var(--panel-2);border:1px solid var(--rule);
+  border-radius:10px;overflow-x:auto;font-family:"JetBrains Mono",monospace;font-size:12.5px;
+  line-height:1.8;color:var(--ink-2)}
+pre .c{color:var(--muted)}
+p code,li code,td code{background:var(--panel-2);border:1px solid var(--rule);border-radius:4px;
+  padding:1px 5px;color:var(--accent)}
+
+.tw{overflow-x:auto;margin:0 0 22px;border:1px solid var(--rule);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:460px}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--panel-2);
+  border-bottom:1px solid var(--rule-2)}
+tbody tr:last-child td{border-bottom:none}
+td.mono{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--accent);white-space:nowrap}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.note{background:var(--panel);border:1px solid var(--rule);border-left:3px solid var(--accent);
+  border-radius:0 10px 10px 0;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow)}
+.note.warm{border-left-color:var(--warm)}
+.note.stop{border-left-color:var(--stop)}
+.note .t{font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:13px;
+  letter-spacing:.03em;color:var(--accent);margin-bottom:5px}
+.note.warm .t{color:var(--warm)}
+.note.stop .t{color:var(--stop)}
+.note p{margin:0 0 8px}
+.note p:last-child{margin:0}
+
+.bug{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:20px 22px;
+  margin-bottom:16px;box-shadow:var(--shadow)}
+.bug .bh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
+.bug .bid{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;color:var(--stop);flex:none}
+.bug .bt{font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:15.5px}
+.bug dl{margin:0;display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px 16px;font-size:14px}
+@media (max-width:620px){.bug dl{grid-template-columns:1fr;gap:2px 0}}
+.bug dt{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);padding-top:5px}
+.bug dd{margin:0;color:var(--ink-2);line-height:1.75}
+
+.dec{display:flex;flex-direction:column;gap:1px;background:var(--rule);border:1px solid var(--rule);
+  border-radius:10px;overflow:hidden;margin-bottom:20px}
+.dec .row{background:var(--panel);display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:13px 18px}
+@media (max-width:620px){.dec .row{grid-template-columns:1fr;gap:3px}}
+.dec .id{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--accent);padding-top:4px}
+.dec .body{font-size:14.5px;line-height:1.7}
+.dec .body b{color:var(--ink)}
+.dec .why{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+
+.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:20px}
+.col{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow)}
+.col h4{margin:0 0 3px;font-family:"Zen Maru Gothic",sans-serif;font-size:14.5px;font-weight:700}
+.col .cnt{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:13.5px;line-height:1.55}
+.col li{display:flex;gap:9px;align-items:flex-start}
+.col li::before{content:"";flex:none;width:6px;height:6px;border-radius:2px;margin-top:8px;background:var(--tick)}
+.you{--tick:var(--stop)} .you h4{color:var(--stop)}
+.next{--tick:var(--accent)} .next h4{color:var(--accent)}
+.later{--tick:var(--rule-2)} .later h4{color:var(--muted)} .later li{color:var(--muted)}
+
+footer{margin-top:80px;padding-top:22px;border-top:1px solid var(--rule);font-size:12.5px;
+  color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer .m{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.05em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="shell">
+
+<nav aria-label="目次">
+  <div class="lbl">Contents</div>
+  <ul>
+    <li><a href="#now">現在地</a></li>
+    <li><a href="#run">すぐ動かす</a></li>
+    <li><a href="#traps">環境の落とし穴</a></li>
+    <li><a href="#map">どこに何があるか</a></li>
+    <li><a href="#gen">生成物と生成器</a></li>
+    <li><a href="#dec">決めてあること</a></li>
+    <li><a href="#bugs">踏んだバグと教訓</a></li>
+    <li><a href="#next">次にやること</a></li>
+    <li><a href="#risk">いちばんのリスク</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<header>
+  <div class="eyebrow"><span>引き継ぎ書</span><span class="dot"></span><span>2026-09-01</span><span class="dot"></span><span>Phase 3 完了時点</span></div>
+  <h1>SCURRIGO</h1>
+  <p class="lede">走ったGPSルートの上をハムスターが走る、iOS向けランニングアプリ。個人開発、Flutter製。Phase 1〜3 が実装・実機検証済みで、TestFlight に出せる状態にある。この文書は、次に触る人が最短で動かせて、すでに解いた問題を踏み直さないためのもの。</p>
+  <dl class="stats">
+    <div><dt>Phase</dt><dd>1–3 完了</dd></div>
+    <div><dt>Platform</dt><dd>iOS のみ</dd></div>
+    <div><dt>lib</dt><dd>6,772 行</dd></div>
+    <div><dt>Tests</dt><dd>65 件 / 21 file</dd></div>
+    <div><dt>Packages</dt><dd>5</dd></div>
+    <div><dt>DB schema</dt><dd>v3</dd></div>
+  </dl>
+</header>
+
+<section id="now">
+  <div class="sh"><h2>現在地</h2><p>何が動いていて、何が入っていないか。</p></div>
+
+  <h3>動くもの</h3>
+  <p>RUN START から GPS を記録し、FINISH するとハムスターが軌跡の上を走るリプレイが流れ、サマリーで天気を選ぶとバッジが確定する。記録はカードとしてコレクションに貯まり、カードを開けば軌跡とリプレイを見返せる。初回起動には権限説明があり、設定からポリシーの閲覧・データ書き出し・全削除ができる。</p>
+
+  <h3>入っていないもの</h3>
+  <ul class="plain">
+    <li><b>地図タイル</b> — 採用は決定済みだが GCP の API キーが未発行。いまは自前描画（<code>PlainRouteView</code>）</li>
+    <li><b>Android 版</b> — iOS 先行の判断（D-07）</li>
+    <li>アプリ内課金、SNS共有、EXPLORE MAP、クラウド同期 — すべて Phase 4</li>
+    <li>ハリネズミ・モルモット — 差し替え可能な構造だけ用意済み、絵は未着手</li>
+  </ul>
+
+  <div class="note">
+    <div class="t">いまのアプリはネットワーク通信を一切行わない</div>
+    <p>地図を後回しにした結果、外部通信がゼロになっている。App Privacy を「データを収集していません」で申告でき、プライバシーポリシーも最も単純な形で書ける。<b>地図を入れるとこの前提が崩れる</b>ので、ポリシー第5章と申告を同時に見直すこと。</p>
+  </div>
+</section>
+
+<section id="run">
+  <div class="sh"><h2>すぐ動かす</h2><p>この4行で解析・テスト・ビルドまで通る。</p></div>
+<pre><span class="c"># Flutter は PATH に入っていない。毎回これが要る</span>
+export PATH="$HOME/development/flutter/bin:$PATH"
+cd ~/自作アプリ/scurrigo/app
+
+dart analyze                                  <span class="c"># flutter analyze は使わない（後述）</span>
+flutter test
+flutter build ios --simulator --no-codesign</pre>
+
+  <p>Simulator へ入れて起動する場合：</p>
+<pre>xcrun simctl install booted build/ios/iphonesimulator/Runner.app
+xcrun simctl launch booted com.scurrigo.scurrigo</pre>
+
+  <p>GPS は Simulator の位置シミュレーションで再現できる。<code>--speed</code> は m/s。</p>
+<pre>xcrun simctl location booted start --speed=7 --distance=5 \
+  35.6852,139.7528 35.6866,139.7528 35.6866,139.7546 35.6852,139.7546</pre>
+</section>
+
+<section id="traps">
+  <div class="sh"><h2>環境の落とし穴</h2><p>知らないと必ず時間を溶かす4つ。</p></div>
+
+  <div class="note stop">
+    <div class="t">flutter analyze はこのプロジェクトでは動かない</div>
+    <p>プロジェクトのパスに日本語（<code>自作アプリ</code>）が含まれるため、Flutter の解析サーバが <code>FormatException: Unterminated string</code> でクラッシュする。LSP のヘッダ長がバイト数と文字数でずれる Flutter 側のバグ。<b><code>dart analyze</code> を使えば正常に動く。</b>気になるならプロジェクトを ASCII だけのパスへ移しても解消する。</p>
+  </div>
+
+  <div class="note warm">
+    <div class="t">Codex のサンドボックスでは flutter test / build が走らない</div>
+    <p>ローカルソケットの作成と、Flutter SDK・Xcode・CoreSimulator のキャッシュへのアクセスがサンドボックス外になるため。<b>Codex に実装させたら、解析・テスト・ビルド・実機確認は必ず呼び出し側でやること。</b>Codex 側の「検証できませんでした」は、コードが壊れている意味ではない。</p>
+  </div>
+
+  <div class="note warm">
+    <div class="t">アプリを再インストールするとコンテナのパスが変わる</div>
+    <p>iOS はアプリ更新のたびにデータコンテナの UUID を変える。ファイルの絶対パスを保存すると全部無効になる（B-3 で実際に踏んだ）。<b>ファイルの絶対パスを DB に入れないこと。</b>ファイル名だけを保存し、読み出し時に現在のディレクトリと結合する。</p>
+  </div>
+
+  <div class="note">
+    <div class="t">テストが緑でも動くとは限らない</div>
+    <p>下の B-1〜B-3 は<b>3件とも <code>dart analyze</code> と <code>flutter test</code> が緑の状態で存在していた。</b>変更したら Simulator で通しで触ること。</p>
+  </div>
+</section>
+
+<section id="map">
+  <div class="sh"><h2>どこに何があるか</h2></div>
+  <div class="tw"><table>
+    <thead><tr><th class="mono">場所</th><th>中身</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">app/lib/core/</td><td>純粋ロジック。距離・フィルタ・簡略化・補間・書式・バッジ判定。ここが一番テストされている</td></tr>
+      <tr><td class="mono">app/lib/data/</td><td>drift の DB、リポジトリ、サムネイル生成、書き出し</td></tr>
+      <tr><td class="mono">app/lib/features/</td><td>画面。<code>run</code> / <code>replay</code> / <code>collection</code> / <code>badges</code> / <code>settings</code> / <code>onboarding</code> / <code>character</code></td></tr>
+      <tr><td class="mono">app/lib/legal/</td><td>プライバシーポリシー本文（生成物）</td></tr>
+      <tr><td class="mono">docs/requirements.md</td><td><b>仕様の正典。</b>FR / NFR / PR / CST / D の各IDはここで定義</td></tr>
+      <tr><td class="mono">docs/phase1–3-brief.md</td><td>各フェーズで何をどう作るか指示した内容。判断の経緯が残っている</td></tr>
+      <tr><td class="mono">docs/privacy-policy.md</td><td>ポリシーの正典。ここを直して生成器を回す</td></tr>
+      <tr><td class="mono">docs/testflight-checklist.md</td><td>提出手順と App Store Connect の回答内容</td></tr>
+      <tr><td class="mono">design/pixel.py</td><td>ハムスターのドット絵の元データ。座標と色はここ</td></tr>
+    </tbody>
+  </table></div>
+  <p>要件定義とデザインは公開ページにもなっている。<a href="https://claude.ai/code/artifact/27c48508-eb98-4a2e-b198-793f5ed9ac11">要件定義書</a>／<a href="https://claude.ai/code/artifact/a9af1ee6-09d2-461b-9f77-f0aaf7924c7c">キャラクターとストア素材</a></p>
+</section>
+
+<section id="gen">
+  <div class="sh"><h2>生成物と生成器</h2><p>この5つは手で編集しない。直すのは元データのほう。</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>生成物</th><th>生成器</th><th>元データ</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">lib/features/character/hamster_art.dart</td><td class="mono">design/gen_dart.py</td><td>design/pixel.py</td></tr>
+      <tr><td class="mono">ios/…/AppIcon.appiconset/*.png</td><td class="mono">design/gen_icon.py --write</td><td>design/pixel.py</td></tr>
+      <tr><td class="mono">lib/legal/privacy_policy_text.dart</td><td class="mono">app/tool/generate_privacy_policy.dart</td><td>docs/privacy-policy.md</td></tr>
+      <tr><td class="mono">docs/privacy-policy.html</td><td class="mono">app/tool/generate_privacy_policy.dart</td><td>docs/privacy-policy.md</td></tr>
+      <tr><td class="mono">lib/data/db/database.g.dart</td><td class="mono">dart run build_runner build</td><td>lib/data/db/tables.dart</td></tr>
+    </tbody>
+  </table></div>
+  <p>ポリシーは <code>privacy_policy_text.dart</code> と <code>docs/privacy-policy.md</code> の一致をテストが検証している。片方だけ直すとテストが落ちるので、必ず生成器を回すこと。</p>
+</section>
+
+<section id="dec">
+  <div class="sh"><h2>決めてあること</h2><p>理由つきで確定済み。蒸し返す前にここを読む。</p></div>
+  <div class="dec">
+    <div class="row"><span class="id">D-01</span><span class="body"><b>地図は Google Maps SDK</b><span class="why">モバイルのマップ表示だけは無制限で無料。OSM 系は公式タイルがアプリ配布で規約違反、商用タイルは従量課金で逆に高い</span></span></div>
+    <div class="row"><span class="id">D-02</span><span class="body"><b>天気は API を使わずユーザーの自己申告</b><span class="why">Open-Meteo の無料枠は非商用限定。将来課金を入れた時点で年5万円になる。バッジ1個には見合わない</span></span></div>
+    <div class="row"><span class="id">D-03</span><span class="body"><b>名称は SCURRIGO。商標登録はしない</b><span class="why">J-PlatPat の検索は無料なので必ずやる。登録（約45,000円）は DL 数が伸びてから判断</span></span></div>
+    <div class="row"><span class="id">D-04</span><span class="body"><b>キャラの絵は自作。外注しない</b><span class="why">「見た目が継続率を左右するか」は検証すべき仮説。検証前に投資しない</span></span></div>
+    <div class="row"><span class="id">D-05</span><span class="body"><b>データ書き出しは MVP に入れる</b><span class="why">クラウド同期を持てない以上、これがデータ消失に対する唯一の保険</span></span></div>
+    <div class="row"><span class="id">D-06</span><span class="body"><b>分析 SDK は入れない</b><span class="why">KPI は端末内で自己集計し、設定の「自分の記録」に出す。テスターには座標を含まない集計 JSON を送ってもらう</span></span></div>
+    <div class="row"><span class="id">D-07</span><span class="body"><b>iOS 先行</b><span class="why">Google Play は個人アカウントに「12人×14日」のクローズドテストが必須。TestFlight は人数要件がなく検証を速く回せる</span></span></div>
+  </div>
+  <div class="note warm">
+    <div class="t">3匹から選べるようにするのは、ダウンロード対策としては見送り</div>
+    <p>名前もコピーもハムスター前提で、3匹にすると識別が薄まる。テスターを3分割すると検証も成立しない。<b>累計距離での解放条件にすれば継続の動機として効く</b>ので、Phase 4 で扱う。差し替え可能な構造は実装済み。</p>
+  </div>
+</section>
+
+<section id="bugs">
+  <div class="sh"><h2>踏んだバグと教訓</h2><p>3件とも、解析もテストも緑の状態で潜んでいた。同じ型の失敗を繰り返さないために残す。</p></div>
+
+  <div class="bug">
+    <div class="bh"><span class="bid">B-1</span><span class="bt">GPS が止まっていると FINISH が永久に固まる</span></div>
+    <dl>
+      <dt>原因</dt><dd><code>watchLocation()</code> が <code>async*</code> の中で <code>await for</code> していた。<code>async*</code> のキャンセルは次の <code>yield</code> に到達して初めて成立するが、ジェネレータは次の測位イベントを待って停止している。イベントが来ない限り <code>cancel()</code> が完了しない</dd>
+      <dt>影響</dt><dd>屋内に入った直後・トンネル・ビル陰でランを終えると、RUN が保存されずアプリが操作不能になる</dd>
+      <dt>修正</dt><dd><code>.where().map()</code> に置き換え、さらに <code>finish()</code> の待機に2秒のタイムアウトを入れた</dd>
+      <dt>教訓</dt><dd><code>StreamController</code> ベースの fake は <code>cancel()</code> が即座に完了するのでこれを隠す。<b>fake が本物より都合よく振る舞っていないか疑うこと</b></dd>
+    </dl>
+  </div>
+
+  <div class="bug">
+    <div class="bh"><span class="bid">B-2</span><span class="bt">未完了 RUN を復元すると走っていない距離が加算される</span></div>
+    <dl>
+      <dt>原因</dt><dd><code>restore()</code> だけが <code>_skipDistanceForNextValidPoint</code> を立てていなかった（<code>pause</code> / <code>resume</code> は立てている）</dd>
+      <dt>影響</dt><dd>アプリが落ちて数分後に数百m先で再開すると、その移動していない区間が距離にも軌跡にも入る</dd>
+      <dt>修正</dt><dd>復元時もフラグを立てる。あわせて軌跡を分割して、繋ぎの直線を描かないようにした</dd>
+      <dt>教訓</dt><dd>状態を再構築する経路は、正常系と同じ不変条件を満たしているか個別に確認する</dd>
+    </dl>
+  </div>
+
+  <div class="bug">
+    <div class="bh"><span class="bid">B-3</span><span class="bt">アプリを更新するとサムネイルが全部消える</span></div>
+    <dl>
+      <dt>原因</dt><dd><code>runs.thumbnail_path</code> に絶対パスを保存していた。iOS はアプリ更新のたびにデータコンテナの UUID を変えるため、保存済みのパスが必ず無効になる</dd>
+      <dt>影響</dt><dd>App Store で更新するたび、RUN COLLECTION のカードが全部空になる。アプリの中核画面が無言で壊れる</dd>
+      <dt>修正</dt><dd>ファイル名だけを保存し、表示時に現在のディレクトリと結合して解決する。旧形式の絶対パスも基底名を取れば解決できるので、移行なしで復活した</dd>
+      <dt>教訓</dt><dd>ローカルでビルドを重ねて初めて気づけた種類の不具合。<b>更新後の状態は、実際に上書きインストールして確かめる</b></dd>
+    </dl>
+  </div>
+</section>
+
+<section id="next">
+  <div class="sh"><h2>次にやること</h2></div>
+  <div class="todo">
+    <div class="col you">
+      <h4>あなたにしかできない</h4>
+      <div class="cnt">TestFlight のブロッカー</div>
+      <ul>
+        <li>実機で屋外を1km走る（距離誤差 ±5% / NFR-04）</li>
+        <li>60分RUNのバッテリー消費を測る（15%以下 / NFR-02）</li>
+        <li>Apple Developer Program 登録（約15,000円・身元確認に数日）</li>
+        <li>バンドルID の確定（現在 <code>com.scurrigo.scurrigo</code>、公開後は変更不可）</li>
+        <li>ポリシーを GitHub Pages で公開して URL を取る</li>
+        <li>ポリシー末尾の連絡先を記入して生成器を回す</li>
+        <li>J-PlatPat で商標を確認</li>
+        <li>スクリーンショットを実データに差し替え</li>
+      </ul>
+    </div>
+    <div class="col next">
+      <h4>TestFlight のあと</h4>
+      <div class="cnt">仮説の検証結果しだい</div>
+      <ul>
+        <li>地図タイル（要 GCP キー・CST-01〜03 の設定）</li>
+        <li>キャラの絵への投資（H-4 の手応えを見て）</li>
+        <li>Android 対応</li>
+      </ul>
+    </div>
+    <div class="col later">
+      <h4>Phase 4 の候補</h4>
+      <div class="cnt">未着手</div>
+      <ul>
+        <li>ハリネズミ・モルモットの解放</li>
+        <li>アプリ内課金</li>
+        <li>RUN REPLAY の動画共有・Privacy Run</li>
+        <li>EXPLORE MAP</li>
+        <li>クラウド同期</li>
+      </ul>
+    </div>
+  </div>
+  <p>初年度のお金は <b>Apple Developer Program の約15,000円だけ</b>。地図・天気・サーバー・分析・アートはすべて0円で組んである。Android を足すと Google Play の $25 が一度だけ増える。</p>
+</section>
+
+<section id="risk">
+  <div class="sh"><h2>いちばんのリスク</h2></div>
+  <div class="note stop">
+    <div class="t">このプロジェクトはバージョン管理されていない</div>
+    <p><code>scurrigo/</code> は git リポジトリではない。<b>履歴も、差分も、戻す手段もない。</b>ここまでに 6,772 行のコードと3件の不具合修正、要件定義とデザインが積み上がっているが、いま何かを壊しても気づく方法がなく、元に戻せない。</p>
+    <p>Phase 4 に入る前に <code>git init</code> して最初のコミットを作ることを強く勧める。<code>app/build/</code> と <code>app/.dart_tool/</code> は <code>.gitignore</code> へ。生成物（<code>*.g.dart</code>、アイコン、ポリシー）は生成器ごと入れておけば再現できる。</p>
+  </div>
+  <p>あわせて、端末内にしかデータが無いという性質上、<b>設定のデータ書き出しがユーザーにとっての唯一の保険</b>であることも忘れないこと。ここが壊れると、コレクションという商品の中核が保証されなくなる。</p>
+</section>
+
+<footer>
+  <span>SCURRIGO 引き継ぎ書 ／ Phase 3 完了時点</span>
+  <span class="m">2026-09-01</span>
+</footer>
+
+</main>
+</div>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav a'));
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+  var secs = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+  if(!('IntersectionObserver' in window)) return;
+  var vis = {};
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ vis[e.target.id] = e.isIntersecting; });
+    var cur = null;
+    for(var i=0;i<secs.length;i++){ if(vis[secs[i].id]){ cur = secs[i].id; break; } }
+    links.forEach(function(a){ a.classList.remove('on'); });
+    if(cur && map[cur]) map[cur].classList.add('on');
+  }, {rootMargin:'-8% 0px -72% 0px', threshold:0});
+  secs.forEach(function(s){ io.observe(s); });
+})();
+</script>

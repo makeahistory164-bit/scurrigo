@@ -1,0 +1,99 @@
+{
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "キャラクター"
+    },
+    {
+      "id": "page-2",
+      "name": "ストア素材"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1180,
+      "h": 1900,
+      "page": "page-1",
+      "title": "キャラクター方向性"
+    },
+    {
+      "file": "Poses.dc.html",
+      "x": 1300,
+      "y": 0,
+      "w": 1180,
+      "h": 900,
+      "page": "page-1",
+      "title": "走行4フレーム"
+    },
+    {
+      "file": "Palette.dc.html",
+      "x": 1300,
+      "y": 1040,
+      "w": 1180,
+      "h": 780,
+      "page": "page-1",
+      "title": "配色と実寸"
+    },
+    {
+      "file": "AppIcon.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1180,
+      "h": 720,
+      "page": "page-2",
+      "title": "アプリアイコン"
+    },
+    {
+      "file": "Screenshot1.dc.html",
+      "x": 1300,
+      "y": 0,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-2",
+      "title": "スクリーンショット 1"
+    },
+    {
+      "file": "Screenshot2.dc.html",
+      "x": 2700,
+      "y": 0,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-2",
+      "title": "スクリーンショット 2"
+    },
+    {
+      "file": "Screenshot3.dc.html",
+      "x": 4100,
+      "y": 0,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-2",
+      "title": "スクリーンショット 3"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "pick-one",
+      "x": 0,
+      "y": -150,
+      "w": 460,
+      "page": "page-1",
+      "text": "案を1つ選んでください。\n選んだ案でポーズと走行フレームを作り込み、ストア素材も差し替えます。\n\n案Dは絵文字の絵を写したものではありません。同じモチーフから描いた別の絵です。"
+    },
+    {
+      "id": "store-note",
+      "x": 0,
+      "y": -150,
+      "w": 520,
+      "page": "page-2",
+      "text": "スクリーンショットは 1290×2796（iPhone 6.9インチ）。\n数値は見本です。実データに差し替えてから提出してください。"
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "page-1"
+  }
+}
