@@ -75,6 +75,11 @@ String _htmlFromMarkdown(String markdown) {
       font-size: 22px;
       line-height: 1.35;
     }
+    h3 {
+      margin: 24px 0 8px;
+      font-size: 17px;
+      line-height: 1.4;
+    }
     p { margin: 0 0 16px; }
     ul {
       margin: 0 0 18px;
@@ -128,6 +133,12 @@ String _renderBlocks(List<String> lines) {
 
     if (line.startsWith('## ')) {
       html.writeln('    <h2>${_inline(line.substring(3))}</h2>');
+      index++;
+      continue;
+    }
+
+    if (line.startsWith('### ')) {
+      html.writeln('    <h3>${_inline(line.substring(4))}</h3>');
       index++;
       continue;
     }

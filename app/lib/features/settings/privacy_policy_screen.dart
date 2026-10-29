@@ -56,6 +56,12 @@ List<Widget> _buildBlocks(BuildContext context, String markdown) {
       continue;
     }
 
+    if (line.startsWith('### ')) {
+      widgets.add(_Heading(level: 3, text: line.substring(4)));
+      index++;
+      continue;
+    }
+
     if (_isTableLine(line)) {
       final tableLines = <String>[];
       while (index < lines.length && _isTableLine(lines[index])) {
@@ -114,15 +120,24 @@ class _Heading extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final style = level == 1
-        ? textTheme.headlineSmall?.copyWith(
-            color: colorScheme.primary,
-            fontWeight: FontWeight.w800,
-          )
-        : textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800);
+    final style = switch (level) {
+      1 => textTheme.headlineSmall?.copyWith(
+        color: colorScheme.primary,
+        fontWeight: FontWeight.w800,
+      ),
+      2 => textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+      _ => textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+    };
 
     return Padding(
-      padding: EdgeInsets.only(top: level == 1 ? 8 : 24, bottom: 10),
+      padding: EdgeInsets.only(
+        top: switch (level) {
+          1 => 8,
+          2 => 24,
+          _ => 12,
+        },
+        bottom: level >= 3 ? 6 : 10,
+      ),
       child: _InlineMarkdownText(text: text, style: style),
     );
   }
