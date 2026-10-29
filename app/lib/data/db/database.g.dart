@@ -2099,11 +2099,23 @@ class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _characterNameMeta = const VerificationMeta(
+    'characterName',
+  );
+  @override
+  late final GeneratedColumn<String> characterName = GeneratedColumn<String>(
+    'character_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     onboardingCompletedAt,
     replayPlayCount,
+    characterName,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2138,6 +2150,15 @@ class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
         ),
       );
     }
+    if (data.containsKey('character_name')) {
+      context.handle(
+        _characterNameMeta,
+        characterName.isAcceptableOrUnknown(
+          data['character_name']!,
+          _characterNameMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2159,6 +2180,10 @@ class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
         DriftSqlType.int,
         data['${effectivePrefix}replay_play_count'],
       )!,
+      characterName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}character_name'],
+      ),
     );
   }
 
@@ -2172,10 +2197,14 @@ class Setting extends DataClass implements Insertable<Setting> {
   final int id;
   final int? onboardingCompletedAt;
   final int replayPlayCount;
+
+  /// 初回に利用者がつけた、走るキャラクターの名前。未設定なら null。
+  final String? characterName;
   const Setting({
     required this.id,
     this.onboardingCompletedAt,
     required this.replayPlayCount,
+    this.characterName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2185,6 +2214,9 @@ class Setting extends DataClass implements Insertable<Setting> {
       map['onboarding_completed_at'] = Variable<int>(onboardingCompletedAt);
     }
     map['replay_play_count'] = Variable<int>(replayPlayCount);
+    if (!nullToAbsent || characterName != null) {
+      map['character_name'] = Variable<String>(characterName);
+    }
     return map;
   }
 
@@ -2195,6 +2227,9 @@ class Setting extends DataClass implements Insertable<Setting> {
           ? const Value.absent()
           : Value(onboardingCompletedAt),
       replayPlayCount: Value(replayPlayCount),
+      characterName: characterName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(characterName),
     );
   }
 
@@ -2209,6 +2244,7 @@ class Setting extends DataClass implements Insertable<Setting> {
         json['onboardingCompletedAt'],
       ),
       replayPlayCount: serializer.fromJson<int>(json['replayPlayCount']),
+      characterName: serializer.fromJson<String?>(json['characterName']),
     );
   }
   @override
@@ -2218,6 +2254,7 @@ class Setting extends DataClass implements Insertable<Setting> {
       'id': serializer.toJson<int>(id),
       'onboardingCompletedAt': serializer.toJson<int?>(onboardingCompletedAt),
       'replayPlayCount': serializer.toJson<int>(replayPlayCount),
+      'characterName': serializer.toJson<String?>(characterName),
     };
   }
 
@@ -2225,12 +2262,16 @@ class Setting extends DataClass implements Insertable<Setting> {
     int? id,
     Value<int?> onboardingCompletedAt = const Value.absent(),
     int? replayPlayCount,
+    Value<String?> characterName = const Value.absent(),
   }) => Setting(
     id: id ?? this.id,
     onboardingCompletedAt: onboardingCompletedAt.present
         ? onboardingCompletedAt.value
         : this.onboardingCompletedAt,
     replayPlayCount: replayPlayCount ?? this.replayPlayCount,
+    characterName: characterName.present
+        ? characterName.value
+        : this.characterName,
   );
   Setting copyWithCompanion(SettingsCompanion data) {
     return Setting(
@@ -2241,6 +2282,9 @@ class Setting extends DataClass implements Insertable<Setting> {
       replayPlayCount: data.replayPlayCount.present
           ? data.replayPlayCount.value
           : this.replayPlayCount,
+      characterName: data.characterName.present
+          ? data.characterName.value
+          : this.characterName,
     );
   }
 
@@ -2249,46 +2293,54 @@ class Setting extends DataClass implements Insertable<Setting> {
     return (StringBuffer('Setting(')
           ..write('id: $id, ')
           ..write('onboardingCompletedAt: $onboardingCompletedAt, ')
-          ..write('replayPlayCount: $replayPlayCount')
+          ..write('replayPlayCount: $replayPlayCount, ')
+          ..write('characterName: $characterName')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, onboardingCompletedAt, replayPlayCount);
+  int get hashCode =>
+      Object.hash(id, onboardingCompletedAt, replayPlayCount, characterName);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Setting &&
           other.id == this.id &&
           other.onboardingCompletedAt == this.onboardingCompletedAt &&
-          other.replayPlayCount == this.replayPlayCount);
+          other.replayPlayCount == this.replayPlayCount &&
+          other.characterName == this.characterName);
 }
 
 class SettingsCompanion extends UpdateCompanion<Setting> {
   final Value<int> id;
   final Value<int?> onboardingCompletedAt;
   final Value<int> replayPlayCount;
+  final Value<String?> characterName;
   const SettingsCompanion({
     this.id = const Value.absent(),
     this.onboardingCompletedAt = const Value.absent(),
     this.replayPlayCount = const Value.absent(),
+    this.characterName = const Value.absent(),
   });
   SettingsCompanion.insert({
     this.id = const Value.absent(),
     this.onboardingCompletedAt = const Value.absent(),
     this.replayPlayCount = const Value.absent(),
+    this.characterName = const Value.absent(),
   });
   static Insertable<Setting> custom({
     Expression<int>? id,
     Expression<int>? onboardingCompletedAt,
     Expression<int>? replayPlayCount,
+    Expression<String>? characterName,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (onboardingCompletedAt != null)
         'onboarding_completed_at': onboardingCompletedAt,
       if (replayPlayCount != null) 'replay_play_count': replayPlayCount,
+      if (characterName != null) 'character_name': characterName,
     });
   }
 
@@ -2296,12 +2348,14 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
     Value<int>? id,
     Value<int?>? onboardingCompletedAt,
     Value<int>? replayPlayCount,
+    Value<String?>? characterName,
   }) {
     return SettingsCompanion(
       id: id ?? this.id,
       onboardingCompletedAt:
           onboardingCompletedAt ?? this.onboardingCompletedAt,
       replayPlayCount: replayPlayCount ?? this.replayPlayCount,
+      characterName: characterName ?? this.characterName,
     );
   }
 
@@ -2319,6 +2373,9 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
     if (replayPlayCount.present) {
       map['replay_play_count'] = Variable<int>(replayPlayCount.value);
     }
+    if (characterName.present) {
+      map['character_name'] = Variable<String>(characterName.value);
+    }
     return map;
   }
 
@@ -2327,7 +2384,8 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
     return (StringBuffer('SettingsCompanion(')
           ..write('id: $id, ')
           ..write('onboardingCompletedAt: $onboardingCompletedAt, ')
-          ..write('replayPlayCount: $replayPlayCount')
+          ..write('replayPlayCount: $replayPlayCount, ')
+          ..write('characterName: $characterName')
           ..write(')'))
         .toString();
   }
@@ -4314,11 +4372,13 @@ typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
   Value<int> id,
   Value<int?> onboardingCompletedAt,
   Value<int> replayPlayCount,
+  Value<String?> characterName,
 });
 typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
   Value<int> id,
   Value<int?> onboardingCompletedAt,
   Value<int> replayPlayCount,
+  Value<String?> characterName,
 });
 
 class $$SettingsTableFilterComposer
@@ -4342,6 +4402,11 @@ class $$SettingsTableFilterComposer
 
   ColumnFilters<int> get replayPlayCount => $composableBuilder(
     column: $table.replayPlayCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get characterName => $composableBuilder(
+    column: $table.characterName,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4369,6 +4434,11 @@ class $$SettingsTableOrderingComposer
     column: $table.replayPlayCount,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get characterName => $composableBuilder(
+    column: $table.characterName,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SettingsTableAnnotationComposer
@@ -4390,6 +4460,11 @@ class $$SettingsTableAnnotationComposer
 
   GeneratedColumn<int> get replayPlayCount => $composableBuilder(
     column: $table.replayPlayCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get characterName => $composableBuilder(
+    column: $table.characterName,
     builder: (column) => column,
   );
 }
@@ -4425,20 +4500,24 @@ class $$SettingsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int?> onboardingCompletedAt = const Value.absent(),
                 Value<int> replayPlayCount = const Value.absent(),
+                Value<String?> characterName = const Value.absent(),
               }) => SettingsCompanion(
                 id: id,
                 onboardingCompletedAt: onboardingCompletedAt,
                 replayPlayCount: replayPlayCount,
+                characterName: characterName,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<int?> onboardingCompletedAt = const Value.absent(),
                 Value<int> replayPlayCount = const Value.absent(),
+                Value<String?> characterName = const Value.absent(),
               }) => SettingsCompanion.insert(
                 id: id,
                 onboardingCompletedAt: onboardingCompletedAt,
                 replayPlayCount: replayPlayCount,
+                characterName: characterName,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

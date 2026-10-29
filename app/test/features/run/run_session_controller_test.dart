@@ -30,6 +30,8 @@ void main() {
       final controller = container.read(runSessionControllerProvider.notifier);
 
       expect(await controller.start(), LocationReadiness.ready);
+      // RUN START 後はカウントダウンを挟む。ここでは計測後の挙動を見るので飛ばす。
+      await controller.skipCountdown();
       locationService.add(
         RunLocation(
           latitude: 35,
@@ -62,6 +64,8 @@ void main() {
       final controller = container.read(runSessionControllerProvider.notifier);
 
       expect(await controller.start(), LocationReadiness.ready);
+      // RUN START 後はカウントダウンを挟む。ここでは計測後の挙動を見るので飛ばす。
+      await controller.skipCountdown();
 
       final details = await controller
           .finish(saveRun: true)
@@ -159,7 +163,212 @@ void main() {
       expect(details, isNotNull);
       expect(details!.simplifiedSegments, hasLength(2));
     });
+
+    test('RUN STARTでカウントダウンに入り、測位を先行して始める', () async {
+      final database = AppDatabase(executor: NativeDatabase.memory());
+      final locationService = _FakeLocationService();
+      final container = _container(database, locationService);
+      addTearDown(() async {
+        container.dispose();
+        await database.close();
+      });
+
+      final controller = container.read(runSessionControllerProvider.notifier);
+      expect(await controller.start(), LocationReadiness.ready);
+
+      final state = container.read(runSessionControllerProvider);
+      expect(state.status, RunSessionStatus.countdown);
+      expect(state.countdownRemaining, 5);
+      expect(state.runId, isNull);
+      expect(locationService.listenCount, 1);
+      expect(await database.select(database.runs).get(), isEmpty);
+    });
+
+    test('カウントダウン中に届いた測位点は距離に加算しない', () async {
+      final database = AppDatabase(executor: NativeDatabase.memory());
+      final locationService = _FakeLocationService();
+      final container = _container(database, locationService);
+      addTearDown(() async {
+        container.dispose();
+        await database.close();
+      });
+
+      final controller = container.read(runSessionControllerProvider.notifier);
+      await controller.start();
+
+      final base = DateTime.now().toUtc();
+      // 走り出す前に 100m 先まで動いた（GPSのぶれ、または待機中の移動）。
+      locationService
+        ..add(
+          _locationFromPoint(
+            testPoint(recordedAt: base.subtract(const Duration(seconds: 3))),
+          ),
+        )
+        ..add(
+          _locationFromPoint(
+            testPoint(
+              eastMeters: 100,
+              recordedAt: base.subtract(const Duration(seconds: 1)),
+            ),
+          ),
+        );
+      await _settle();
+
+      var state = container.read(runSessionControllerProvider);
+      expect(state.status, RunSessionStatus.countdown);
+      expect(state.distanceMeters, 0);
+      expect(state.routePoints, isEmpty);
+      expect(state.hasLocationFix, isTrue);
+
+      await controller.skipCountdown();
+
+      // 計測開始時点の位置（最後に届いた点）が起点になる。
+      state = container.read(runSessionControllerProvider);
+      expect(state.status, RunSessionStatus.running);
+      expect(state.distanceMeters, 0);
+      expect(state.validPoints, hasLength(1));
+
+      locationService.add(
+        _locationFromPoint(
+          testPoint(
+            eastMeters: 108,
+            recordedAt: base.add(const Duration(seconds: 2)),
+          ),
+        ),
+      );
+      await _waitForRoutePointCount(container, 2);
+
+      state = container.read(runSessionControllerProvider);
+      expect(state.distanceMeters, closeTo(8, 0.5));
+
+      final details = await controller.finish(saveRun: true);
+      expect(details!.summary.distanceMeters, closeTo(8, 0.5));
+      // DBにもカウントダウン中の点は入っていない。
+      expect(details.routePoints, hasLength(2));
+    });
+
+    test('カウントダウンを中止するとrunsに行を残さず、測位も止める', () async {
+      final database = AppDatabase(executor: NativeDatabase.memory());
+      final locationService = _FakeLocationService();
+      final container = _container(database, locationService);
+      addTearDown(() async {
+        container.dispose();
+        await database.close();
+      });
+
+      final controller = container.read(runSessionControllerProvider.notifier);
+      await controller.start();
+      locationService.add(
+        _locationFromPoint(testPoint(recordedAt: DateTime.now().toUtc())),
+      );
+      await _settle();
+
+      await controller.cancelCountdown();
+
+      final state = container.read(runSessionControllerProvider);
+      expect(state.status, RunSessionStatus.idle);
+      expect(locationService.cancelCount, 1);
+      final rows = await database.select(database.runs).get();
+      expect(rows, isEmpty);
+      final points = await database.select(database.routePoints).get();
+      expect(points, isEmpty);
+    });
+
+    test('カウントダウンが0になると自動で計測を始める', () async {
+      final database = AppDatabase(executor: NativeDatabase.memory());
+      final locationService = _FakeLocationService();
+      final container = _container(
+        database,
+        locationService,
+        countdownSeconds: 1,
+      );
+      addTearDown(() async {
+        container.dispose();
+        await database.close();
+      });
+
+      final controller = container.read(runSessionControllerProvider.notifier);
+      await controller.start();
+      expect(
+        container.read(runSessionControllerProvider).status,
+        RunSessionStatus.countdown,
+      );
+
+      for (var i = 0; i < 40; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        if (container.read(runSessionControllerProvider).status ==
+            RunSessionStatus.running) {
+          break;
+        }
+      }
+
+      final state = container.read(runSessionControllerProvider);
+      expect(state.status, RunSessionStatus.running);
+      expect(state.runId, isNotNull);
+      final rows = await database.select(database.runs).get();
+      expect(rows, hasLength(1));
+    });
+
+    test('スキップしても計測が正常に始まり、保存できる', () async {
+      final database = AppDatabase(executor: NativeDatabase.memory());
+      final locationService = _FakeLocationService();
+      final container = _container(database, locationService);
+      addTearDown(() async {
+        container.dispose();
+        await database.close();
+      });
+
+      final controller = container.read(runSessionControllerProvider.notifier);
+      await controller.start();
+      await controller.skipCountdown();
+
+      var state = container.read(runSessionControllerProvider);
+      expect(state.status, RunSessionStatus.running);
+      expect(state.runId, isNotNull);
+      // 測位の購読は張り直さない。先行して始めたものをそのまま使う。
+      expect(locationService.listenCount, 1);
+      expect(locationService.cancelCount, 0);
+
+      final base = DateTime.now().toUtc();
+      locationService
+        ..add(_locationFromPoint(testPoint(recordedAt: base)))
+        ..add(
+          _locationFromPoint(
+            testPoint(
+              eastMeters: 10,
+              recordedAt: base.add(const Duration(seconds: 3)),
+            ),
+          ),
+        );
+      await _waitForRoutePointCount(container, 2);
+      state = container.read(runSessionControllerProvider);
+      expect(state.distanceMeters, closeTo(10, 0.5));
+
+      final details = await controller.finish(saveRun: true);
+      expect(details, isNotNull);
+      expect(details!.summary.status, 'completed');
+    });
   });
+}
+
+ProviderContainer _container(
+  AppDatabase database,
+  LocationService locationService, {
+  int countdownSeconds = 5,
+}) {
+  return ProviderContainer(
+    overrides: [
+      appDatabaseProvider.overrideWithValue(database),
+      locationServiceProvider.overrideWithValue(locationService),
+      runCountdownSecondsProvider.overrideWithValue(countdownSeconds),
+    ],
+  );
+}
+
+Future<void> _settle() async {
+  for (var i = 0; i < 4; i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 25));
+  }
 }
 
 RunLocation _locationFromPoint(GeoPoint point) {
@@ -194,6 +403,9 @@ Future<void> _waitForRoutePointCount(
 class _FakeLocationService implements LocationService {
   _FakeLocationService() {
     _controller = StreamController<RunLocation>(
+      onListen: () {
+        listenCount++;
+      },
       onCancel: () {
         cancelCount++;
       },
@@ -202,6 +414,7 @@ class _FakeLocationService implements LocationService {
 
   late final StreamController<RunLocation> _controller;
   var cancelCount = 0;
+  var listenCount = 0;
 
   void add(RunLocation location) {
     _controller.add(location);

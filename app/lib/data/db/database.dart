@@ -21,7 +21,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'scurrigo'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -34,7 +34,10 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(runBadges);
       }
       if (from < 3) {
+        // v3 未満では settings を今の定義（character_name 込み）で作る。
         await migrator.createTable(settings);
+      } else if (from < 4) {
+        await migrator.addColumn(settings, settings.characterName);
       }
     },
     beforeOpen: (details) async {

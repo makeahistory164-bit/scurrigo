@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,9 +7,13 @@ import '../../core/format/distance_format.dart';
 import '../../core/format/duration_format.dart';
 import '../../core/format/pace_format.dart';
 import '../../data/repository/run_repository.dart';
+import '../../ui/scurrigo_widgets.dart';
+import '../../ui/theme.dart';
 import '../badges/badge_widgets.dart';
 import '../replay/route_painter.dart';
 import '../run/run_replay_screen.dart';
+import '../share/share_editor_screen.dart';
+import 'run_collection_screen.dart';
 
 class RunDetailScreen extends ConsumerWidget {
   const RunDetailScreen({super.key, required this.runId});
@@ -21,10 +26,50 @@ class RunDetailScreen extends ConsumerWidget {
     final badges =
         ref.watch(earnedBadgesByRunProvider).valueOrNull?[runId] ??
         const <EarnedBadge>[];
+    final details = detailsAsync.valueOrNull;
+    final c = ScurrigoColors.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('RUN DETAIL')),
+      backgroundColor: c.sky,
+      appBar: AppBar(
+        title: Text(
+          details == null ? 'RUNの記録' : formatRunDate(details.summary.startedAt),
+        ),
+        actions: [
+          if (details != null)
+            ScurrigoBarButton(
+              icon: CupertinoIcons.share,
+              label: 'このRUNを共有',
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    fullscreenDialog: true,
+                    builder: (_) => ShareEditorScreen(details: details),
+                  ),
+                );
+              },
+            ),
+          if (details != null)
+            ScurrigoBarButton(
+              icon: CupertinoIcons.trash,
+              label: 'このRUNを削除',
+              color: c.danger,
+              onPressed: () async {
+                final deleted = await confirmAndDeleteRun(
+                  context,
+                  ref,
+                  details.summary,
+                );
+                if (deleted && context.mounted) {
+                  Navigator.of(context).pop();
+                }
+              },
+            ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: SafeArea(
+        top: false,
         child: detailsAsync.when(
           data: (details) {
             if (details == null) {
@@ -32,7 +77,7 @@ class RunDetailScreen extends ConsumerWidget {
             }
             return _RunDetailBody(details: details, badges: badges);
           },
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const Center(child: ScurrigoActivity()),
           error: (_, _) => const Center(child: Text('RUNを読み込めませんでした')),
         ),
       ),
@@ -49,16 +94,17 @@ class _RunDetailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final summary = details.summary;
-    final textTheme = Theme.of(context).textTheme;
     final weather = summary.runWeather;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(scurrigoGutter, 8, scurrigoGutter, 28),
       children: [
-        SizedBox(
-          height: 260,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+        Semantics(
+          label: 'ルート',
+          image: true,
+          excludeSemantics: true,
+          child: RouteFieldFrame(
+            height: 260,
             child: PlainRouteView(
               points: details.simplifiedPoints,
               segments: details.simplifiedSegments,
@@ -66,89 +112,47 @@ class _RunDetailBody extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        Text(
-          formatRunDateTime(summary.startedAt),
-          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+        const SizedBox(height: 22),
+        ScurrigoGroupedSection(
+          header: formatRunDateTime(summary.startedAt),
+          children: [
+            ScurrigoListRow(
+              title: '距離',
+              value: formatDistance(summary.distanceMeters),
+            ),
+            ScurrigoListRow(
+              title: '時間',
+              value: formatDuration(summary.duration.inMilliseconds),
+            ),
+            ScurrigoListRow(
+              title: '平均ペース',
+              value: formatPace(summary.avgPaceSecondsPerKm),
+            ),
+            ScurrigoListRow(
+              title: '天気',
+              value: weather == null
+                  ? '未選択'
+                  : '${weather.icon} ${weather.label}',
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-        _MetricRow(label: '距離', value: formatDistance(summary.distanceMeters)),
-        _MetricRow(
-          label: '時間',
-          value: formatDuration(summary.duration.inMilliseconds),
-        ),
-        _MetricRow(
-          label: '平均ペース',
-          value: formatPace(summary.avgPaceSecondsPerKm),
-        ),
-        _MetricRow(
-          label: '天気',
-          value: weather == null ? '未選択' : '${weather.icon} ${weather.label}',
-        ),
-        const SizedBox(height: 18),
-        Text(
-          '獲得バッジ',
-          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 10),
+        const ScurrigoSectionLabel('獲得バッジ'),
         EarnedBadgeWrap(badges: badges),
-        const SizedBox(height: 24),
-        FilledButton.icon(
+        const SizedBox(height: 28),
+        ScurrigoPrimaryButton(
+          label: 'REPLAYを見る',
+          icon: CupertinoIcons.play_fill,
+          tone: ScurrigoButtonTone.leaf,
           onPressed: () {
             Navigator.of(context).push(
               MaterialPageRoute<void>(
+                fullscreenDialog: true,
                 builder: (_) => RunReplayScreen(details: details),
               ),
             );
           },
-          icon: const Icon(Icons.play_arrow),
-          label: const Text('REPLAYを見る'),
         ),
       ],
-    );
-  }
-}
-
-class _MetricRow extends StatelessWidget {
-  const _MetricRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              Text(
-                value,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

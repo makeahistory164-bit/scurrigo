@@ -97,6 +97,9 @@ class Settings extends Table {
   IntColumn get replayPlayCount =>
       integer().named('replay_play_count').withDefault(const Constant(0))();
 
+  /// 初回に利用者がつけた、走るキャラクターの名前。未設定なら null。
+  TextColumn get characterName => text().named('character_name').nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

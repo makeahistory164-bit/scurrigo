@@ -21,7 +21,7 @@ void main() {
       }
     });
 
-    test('v2からv3へ上げても既存RUN・測位点・獲得バッジ・thumbnail_pathを失わない', () async {
+    test('v2から最新へ上げても既存RUN・測位点・獲得バッジ・thumbnail_pathを失わない', () async {
       final databaseFile = File('${tempDirectory.path}/legacy-v2.sqlite');
       final database = AppDatabase(
         executor: NativeDatabase(
@@ -167,7 +167,8 @@ INSERT INTO run_badges (
           .select(database.runPolylineSimplified)
           .get();
 
-      expect(database.schemaVersion, 3);
+      expect(database.schemaVersion, 4);
+      expect(settingsRows.single.characterName, isNull);
       expect(settingsRows, hasLength(1));
       expect(settingsRows.single.id, 1);
       expect(settingsRows.single.replayPlayCount, 0);
@@ -179,6 +180,46 @@ INSERT INTO run_badges (
       expect(details.simplifiedSegments.single, isNotEmpty);
       expect(polylineRows.single.runId, 'legacy-run');
       expect(runBadgeRows.single.badgeId, 'first5k');
+    });
+
+    test('v3からv4へ上げると、既存の設定を保ったまま名前の列が増える', () async {
+      final databaseFile = File('${tempDirectory.path}/legacy-v3.sqlite');
+      final database = AppDatabase(
+        executor: NativeDatabase(
+          databaseFile,
+          setup: (rawDatabase) {
+            rawDatabase
+              ..execute('''
+CREATE TABLE badges (
+  id TEXT NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL,
+  icon TEXT NOT NULL,
+  condition TEXT NOT NULL,
+  sort_order INTEGER NOT NULL
+)
+''')
+              ..execute('''
+CREATE TABLE settings (
+  id INTEGER NOT NULL PRIMARY KEY,
+  onboarding_completed_at INTEGER NULL,
+  replay_play_count INTEGER NOT NULL DEFAULT 0
+)
+''')
+              ..execute(
+                'INSERT INTO settings (id, onboarding_completed_at, '
+                'replay_play_count) VALUES (1, 1767225600000, 7)',
+              )
+              ..execute('PRAGMA user_version = 3');
+          },
+        ),
+      );
+      addTearDown(database.close);
+
+      final row = await database.select(database.settings).getSingle();
+
+      expect(row.onboardingCompletedAt, 1767225600000);
+      expect(row.replayPlayCount, 7);
+      expect(row.characterName, isNull);
     });
   });
 }

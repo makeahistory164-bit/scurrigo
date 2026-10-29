@@ -70,7 +70,7 @@ class RouteThumbnailGenerator implements RunThumbnailGenerator {
     final painter = RoutePainter(
       drawingData: RouteDrawingData.fromSegments(segments),
       progress: 1,
-      colorScheme: _thumbnailColorScheme,
+      palette: RoutePalette.thumbnail,
       showEndpoints: true,
     );
 
@@ -101,28 +101,3 @@ class RouteThumbnailGenerator implements RunThumbnailGenerator {
     return directory;
   }
 }
-
-const _thumbnailColorScheme = ColorScheme.light(
-  primary: Color(0xff2f8f6b),
-  onPrimary: Colors.white,
-  primaryContainer: Color(0xffb8f1d8),
-  onPrimaryContainer: Color(0xff063727),
-  secondary: Color(0xff5f6f62),
-  onSecondary: Colors.white,
-  secondaryContainer: Color(0xffdbe8dc),
-  onSecondaryContainer: Color(0xff1b2b20),
-  tertiary: Color(0xff7b6235),
-  onTertiary: Colors.white,
-  tertiaryContainer: Color(0xffffdda5),
-  onTertiaryContainer: Color(0xff291800),
-  error: Color(0xffba1a1a),
-  onError: Colors.white,
-  errorContainer: Color(0xffffdad6),
-  onErrorContainer: Color(0xff410002),
-  surface: Color(0xfffbfdf8),
-  onSurface: Color(0xff191c19),
-  surfaceContainerHighest: Color(0xffe6eae2),
-  onSurfaceVariant: Color(0xff43483f),
-  outline: Color(0xff73796f),
-  outlineVariant: Color(0xffc3c8be),
-);

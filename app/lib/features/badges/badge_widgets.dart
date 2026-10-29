@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/repository/run_repository.dart';
+import '../../ui/theme.dart';
 
 class EarnedBadgeWrap extends StatelessWidget {
   const EarnedBadgeWrap({
@@ -15,11 +16,7 @@ class EarnedBadgeWrap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (badges.isEmpty) {
-      return Text(
-        '獲得バッジなし',
-        style: Theme.of(context).textTheme.bodySmall
-            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-      );
+      return Text('獲得バッジなし', style: Theme.of(context).textTheme.bodySmall);
     }
 
     return Wrap(
@@ -44,30 +41,30 @@ class BadgePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final c = ScurrigoColors.of(context);
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(8),
+        color: c.leafLight,
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: label == null ? 8 : 10,
-          vertical: 6,
+          horizontal: label == null ? 7 : 14,
+          vertical: label == null ? 4 : 9,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(icon),
+            ExcludeSemantics(child: Text(icon)),
             if (label != null) ...[
-              const SizedBox(width: 5),
+              const SizedBox(width: 6),
               Text(
                 label!,
                 style: TextStyle(
-                  color: colorScheme.onSecondaryContainer,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
+                  color: c.leaf,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
                 ),
               ),
             ],

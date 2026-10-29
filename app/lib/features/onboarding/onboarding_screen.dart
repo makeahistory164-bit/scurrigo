@@ -1,7 +1,12 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repository/settings_repository.dart';
+import '../../ui/scurrigo_widgets.dart';
+import '../../ui/theme.dart';
+import '../character/character.dart';
+import '../character/character_naming_screen.dart';
 import '../character/character_view.dart';
 import '../run/location_service.dart';
 import '../run/run_home_screen.dart';
@@ -14,13 +19,25 @@ class OnboardingGate extends ConsumerWidget {
     final settingsAsync = ref.watch(appSettingsProvider);
     return settingsAsync.when(
       data: (settings) {
-        if (settings.onboardingCompletedAt == null) {
-          return const LocationOnboardingScreen();
+        // 初回は「名前をつける → 位置情報の説明」の順。保存のたびに
+        // settings が流れてくるので、次のステップへは自動で進む。
+        final Widget page;
+        if (settings.onboardingCompletedAt != null) {
+          page = const RunHomeScreen(key: ValueKey('home'));
+        } else if (settings.characterName == null) {
+          page = const CharacterNamingScreen(key: ValueKey('naming'));
+        } else {
+          page = const LocationOnboardingScreen(key: ValueKey('location'));
         }
-        return const RunHomeScreen();
+        return AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 280),
+          child: page,
+        );
       },
       loading: () => const Scaffold(
-        body: SafeArea(child: Center(child: CircularProgressIndicator())),
+        body: SafeArea(child: Center(child: ScurrigoActivity())),
       ),
       error: (_, _) => const Scaffold(
         body: SafeArea(child: Center(child: Text('起動できませんでした'))),
@@ -43,73 +60,111 @@ class _LocationOnboardingScreenState
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final c = ScurrigoColors.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final name = ref.watch(characterNameProvider);
 
     return Scaffold(
+      backgroundColor: c.sky,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-          children: [
-            Center(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(8),
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  scurrigoGutter + 4,
+                  24,
+                  scurrigoGutter + 4,
+                  16,
                 ),
-                child: const Padding(
-                  padding: EdgeInsets.all(20),
-                  child: CharacterFront(size: 92),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      '2 / 2',
+                      textAlign: TextAlign.center,
+                      style: textTheme.labelMedium,
+                    ),
+                    const SizedBox(height: 16),
+                    Center(
+                      child: ExcludeSemantics(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(28),
+                          child: SizedBox(
+                            width: 148,
+                            height: 148,
+                            child: Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: ColoredBox(color: c.grass),
+                                ),
+                                const Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: 0,
+                                  child: GrassBand(
+                                    height: 46,
+                                    showFlowers: false,
+                                  ),
+                                ),
+                                const Center(child: CharacterFront(size: 100)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        '位置情報の使い方',
+                        textAlign: TextAlign.center,
+                        style: textTheme.headlineMedium,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'SCURRIGOは、RUNの軌跡を記録して「$name」のREPLAYを作るために位置情報を使います。',
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodyLarge?.copyWith(color: c.muted),
+                    ),
+                    const SizedBox(height: 28),
+                    const _OnboardingPoint(
+                      icon: CupertinoIcons.play_circle_fill,
+                      title: 'RUN中のみ取得',
+                      body: 'RUN STARTを押してからRUN FINISHまでの間だけ使います。',
+                    ),
+                    const _OnboardingPoint(
+                      icon: CupertinoIcons.device_phone_portrait,
+                      title: '端末内に保存',
+                      body: '記録したRUNとGPSの測位点は、この端末の中だけに保存します。',
+                    ),
+                    const _OnboardingPoint(
+                      icon: CupertinoIcons.cloud,
+                      title: 'サーバーへ送らない',
+                      body: '広告SDK、分析SDK、クラウド同期は使いません。',
+                    ),
+                    const Spacer(),
+                    const SizedBox(height: 24),
+                    ScurrigoPrimaryButton(
+                      label: 'はじめる',
+                      icon: CupertinoIcons.location_fill,
+                      tone: ScurrigoButtonTone.leaf,
+                      loading: _requesting,
+                      onPressed: _requestPermission,
+                    ),
+                    const SizedBox(height: 6),
+                    Center(
+                      child: ScurrigoTextButton(
+                        label: 'あとで',
+                        onPressed: _requesting ? null : _completeOnboarding,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(height: 28),
-            Text(
-              '位置情報の使い方',
-              textAlign: TextAlign.center,
-              style: textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'SCURRIGOは、RUNの軌跡を記録してハムスターのREPLAYを作るために位置情報を使います。',
-              textAlign: TextAlign.center,
-              style: textTheme.bodyLarge?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 28),
-            const _OnboardingPoint(
-              icon: Icons.directions_run,
-              title: 'RUN中のみ取得',
-              body: 'RUN STARTを押してからRUN FINISHまでの間だけ使います。',
-            ),
-            const _OnboardingPoint(
-              icon: Icons.phone_iphone,
-              title: '端末内に保存',
-              body: '記録したRUNとGPSの測位点は、この端末の中だけに保存します。',
-            ),
-            const _OnboardingPoint(
-              icon: Icons.cloud_off,
-              title: 'サーバーへ送らない',
-              body: '広告SDK、分析SDK、クラウド同期は使いません。',
-            ),
-            const SizedBox(height: 28),
-            FilledButton.icon(
-              onPressed: _requesting ? null : _requestPermission,
-              icon: _requesting
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.location_on),
-              label: const Text('はじめる'),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: _requesting ? null : _completeOnboarding,
-              child: const Text('あとで'),
             ),
           ],
         ),
@@ -145,39 +200,36 @@ class _LocationOnboardingScreenState
     await ref.read(settingsRepositoryProvider).completeOnboarding();
   }
 
-  Future<void> _showLocationDialog(LocationReadiness readiness) {
+  Future<void> _showLocationDialog(LocationReadiness readiness) async {
     final dialog = locationReadinessDialog(readiness);
-    return showDialog<void>(
+    final openSettings = await showScurrigoAlert<bool>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(dialog.title),
-          content: Text(dialog.message),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('閉じる'),
-            ),
-            if (dialog.opensLocationSettings)
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  ref.read(locationServiceProvider).openLocationSettings();
-                },
-                child: const Text('位置情報設定'),
-              ),
-            if (dialog.opensAppSettings)
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  ref.read(locationServiceProvider).openAppSettings();
-                },
-                child: const Text('アプリ設定'),
-              ),
-          ],
-        );
-      },
+      title: dialog.title,
+      message: dialog.message,
+      barrierDismissible: true,
+      actions: [
+        ScurrigoAlertAction(
+          label: '閉じる',
+          value: false,
+          isDefault: !dialog.opensLocationSettings && !dialog.opensAppSettings,
+        ),
+        if (dialog.opensLocationSettings || dialog.opensAppSettings)
+          const ScurrigoAlertAction(
+            label: '設定を開く',
+            value: true,
+            isDefault: true,
+          ),
+      ],
     );
+    if (openSettings != true) {
+      return;
+    }
+    final locationService = ref.read(locationServiceProvider);
+    if (dialog.opensLocationSettings) {
+      await locationService.openLocationSettings();
+    } else {
+      await locationService.openAppSettings();
+    }
   }
 }
 
@@ -194,40 +246,34 @@ class _OnboardingPoint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final c = ScurrigoColors.of(context);
     final textTheme = Theme.of(context).textTheme;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
+      child: MergeSemantics(
+        child: ScurrigoCard(
+          padding: const EdgeInsets.all(16),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: colorScheme.primary),
-              const SizedBox(width: 12),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: c.leafLight,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: c.leaf, size: 22),
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      body,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+                    Text(title, style: textTheme.titleMedium),
+                    const SizedBox(height: 2),
+                    Text(body, style: textTheme.bodyMedium),
                   ],
                 ),
               ),

@@ -4,7 +4,66 @@ import 'package:flutter/material.dart';
 
 import '../../core/geo/geo_math.dart';
 import '../../core/geo/geo_point.dart';
+import '../../ui/theme.dart';
 import '../character/character_view.dart';
+
+/// ルートを描く色。画面ではテーマのトークンから、サムネイルでは固定値で作る。
+@immutable
+class RoutePalette {
+  const RoutePalette({
+    required this.background,
+    required this.grid,
+    required this.trail,
+    required this.route,
+    required this.start,
+    required this.goal,
+    required this.ring,
+  });
+
+  factory RoutePalette.fromColors(ScurrigoColors c) {
+    return RoutePalette(
+      background: c.grass,
+      grid: c.panel.withValues(alpha: 0.45),
+      trail: c.panel.withValues(alpha: 0.75),
+      route: c.leaf,
+      start: c.leaf,
+      goal: c.danger,
+      ring: c.panel,
+    );
+  }
+
+  /// サムネイルはライトの草地で描く（画像として保存されるため）。
+  static final RoutePalette thumbnail = RoutePalette.fromColors(
+    ScurrigoColors.light,
+  );
+
+  final Color background;
+  final Color grid;
+
+  /// まだ進んでいない区間。
+  final Color trail;
+
+  /// 進んだ区間。
+  final Color route;
+  final Color start;
+  final Color goal;
+  final Color ring;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RoutePalette &&
+      other.background == background &&
+      other.grid == grid &&
+      other.trail == trail &&
+      other.route == route &&
+      other.start == start &&
+      other.goal == goal &&
+      other.ring == ring;
+
+  @override
+  int get hashCode =>
+      Object.hash(background, grid, trail, route, start, goal, ring);
+}
 
 abstract class RouteView extends StatelessWidget {
   const RouteView({super.key});
@@ -33,7 +92,7 @@ class PlainRouteView extends RouteView {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final palette = RoutePalette.fromColors(ScurrigoColors.of(context));
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -53,7 +112,7 @@ class PlainRouteView extends RouteView {
               painter: RoutePainter(
                 drawingData: drawingData,
                 progress: progress,
-                colorScheme: colorScheme,
+                palette: palette,
                 showEndpoints: showEndpoints,
               ),
             ),
@@ -77,32 +136,31 @@ class RoutePainter extends CustomPainter {
   RoutePainter({
     required this.drawingData,
     required this.progress,
-    required this.colorScheme,
+    required this.palette,
     required this.showEndpoints,
   });
 
   final RouteDrawingData drawingData;
   final double progress;
-  final ColorScheme colorScheme;
+  final RoutePalette palette;
   final bool showEndpoints;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final backgroundPaint = Paint()
-      ..color = colorScheme.surfaceContainerHighest;
+    final backgroundPaint = Paint()..color = palette.background;
     final gridPaint = Paint()
-      ..color = colorScheme.outlineVariant.withValues(alpha: 0.35)
+      ..color = palette.grid
       ..strokeWidth = 1;
     final routePaint = Paint()
-      ..color = colorScheme.outline.withValues(alpha: 0.42)
+      ..color = palette.trail
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 5
+      ..strokeWidth = 7
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final progressPaint = Paint()
-      ..color = const Color(0xff2f8f6b)
+      ..color = palette.route
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 6
+      ..strokeWidth = 7
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
@@ -110,7 +168,7 @@ class RoutePainter extends CustomPainter {
     _drawGrid(canvas, size, gridPaint);
 
     if (drawingData.points.isEmpty) {
-      _drawEmptyState(canvas, size, colorScheme);
+      _drawEmptyState(canvas, size);
       return;
     }
 
@@ -118,7 +176,7 @@ class RoutePainter extends CustomPainter {
     canvas.drawPath(drawingData.pathFor(size, progress), progressPaint);
 
     if (showEndpoints) {
-      _drawEndpoints(canvas, size, colorScheme);
+      _drawEndpoints(canvas, size);
     }
   }
 
@@ -132,9 +190,9 @@ class RoutePainter extends CustomPainter {
     }
   }
 
-  void _drawEmptyState(Canvas canvas, Size size, ColorScheme colorScheme) {
+  void _drawEmptyState(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = colorScheme.outline.withValues(alpha: 0.5)
+      ..color = palette.route.withValues(alpha: 0.5)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
@@ -143,13 +201,13 @@ class RoutePainter extends CustomPainter {
     canvas.drawLine(center.translate(-8, 8), center.translate(14, -14), paint);
   }
 
-  void _drawEndpoints(Canvas canvas, Size size, ColorScheme colorScheme) {
+  void _drawEndpoints(Canvas canvas, Size size) {
     final start = drawingData.offsetAtIndex(0, size);
     final goal = drawingData.offsetAtIndex(drawingData.points.length - 1, size);
-    final startPaint = Paint()..color = const Color(0xff2f8f6b);
-    final goalPaint = Paint()..color = const Color(0xffd24b4b);
+    final startPaint = Paint()..color = palette.start;
+    final goalPaint = Paint()..color = palette.goal;
     final ringPaint = Paint()
-      ..color = colorScheme.surface
+      ..color = palette.ring
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3;
 
@@ -164,7 +222,7 @@ class RoutePainter extends CustomPainter {
   bool shouldRepaint(covariant RoutePainter oldDelegate) {
     return oldDelegate.drawingData != drawingData ||
         oldDelegate.progress != progress ||
-        oldDelegate.colorScheme != colorScheme ||
+        oldDelegate.palette != palette ||
         oldDelegate.showEndpoints != showEndpoints;
   }
 }

@@ -49,5 +49,42 @@ void main() {
       expect(rows.single.id, 1);
       expect(rows.single.replayPlayCount, 1);
     });
+
+    test('キャラクターの名前は前後の空白を落として保存し、空なら未設定に戻す', () async {
+      final repository = SettingsRepository(database);
+
+      expect((await repository.getSettings()).characterName, isNull);
+
+      await repository.setCharacterName('  ハム太  ');
+      expect((await repository.getSettings()).characterName, 'ハム太');
+
+      await repository.setCharacterName('   ');
+      expect((await repository.getSettings()).characterName, isNull);
+    });
+
+    test('名前を保存してもオンボーディング完了時刻と再生回数は変わらない', () async {
+      final completedAt = DateTime.utc(2026, 1, 2);
+      final repository = SettingsRepository(database, now: () => completedAt);
+      await repository.completeOnboarding();
+      await repository.incrementReplayPlayCount();
+
+      await repository.setCharacterName('ころ');
+
+      final settings = await repository.getSettings();
+      expect(settings.characterName, 'ころ');
+      expect(settings.onboardingCompletedAt, completedAt.toLocal());
+      expect(settings.replayPlayCount, 1);
+    });
+
+    test('名前をつけたあとにオンボーディングを完了しても名前は残る', () async {
+      final repository = SettingsRepository(database);
+
+      await repository.setCharacterName('ころ');
+      await repository.completeOnboarding();
+
+      final settings = await repository.getSettings();
+      expect(settings.characterName, 'ころ');
+      expect(settings.onboardingCompletedAt, isNotNull);
+    });
   });
 }

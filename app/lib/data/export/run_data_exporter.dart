@@ -99,6 +99,7 @@ class RunDataExporter {
             ?.toUtc()
             .toIso8601String(),
         'replayPlayCount': settings.replayPlayCount,
+        'characterName': settings.characterName,
       },
       'badges': [
         for (final badge in badges)

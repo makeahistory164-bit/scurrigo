@@ -1,5 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/repository/settings_repository.dart';
 import 'hamster_art.dart';
 import 'pixel_sprite.dart';
 
@@ -61,3 +63,28 @@ class CharacterCatalog {
 final selectedCharacterProvider = Provider<Character>(
   (ref) => CharacterCatalog.hamster,
 );
+
+/// 利用者がつけた名前の決まりごと。
+class CharacterName {
+  const CharacterName._();
+
+  /// 画面の見出しや吹き出しに収まる長さ（書記素＝見た目の1文字で数える）。
+  static const int maxLength = 12;
+
+  /// 名前の候補。思いつかない人のための例。
+  static const List<String> suggestions = ['ハム太', 'もち', 'きなこ', 'ころ', 'だいふく'];
+
+  static bool isValid(String name) {
+    final trimmed = name.trim();
+    return trimmed.isNotEmpty && trimmed.characters.length <= maxLength;
+  }
+}
+
+/// 画面に出すキャラクターの名前。名前が未設定ならキャラクター名で代用する。
+final characterNameProvider = Provider<String>((ref) {
+  final custom = ref.watch(appSettingsProvider).valueOrNull?.characterName;
+  if (custom != null && custom.isNotEmpty) {
+    return custom;
+  }
+  return ref.watch(selectedCharacterProvider).name;
+});
