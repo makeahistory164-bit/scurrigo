@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Privacy Share の中身</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#2f7149}a:hover{color:#225737}
+</style>
+</helmet>
+<div style="width: 760px; height: 440px; box-sizing: border-box; padding: 28px 32px; background: #fdf8ea; font-family: -apple-system, 'Hiragino Sans', system-ui, sans-serif; color: #2f2a1c; display: flex; flex-direction: column; gap: 18px">
+  <div style="display: flex; align-items: center; gap: 10px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2f7149" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 800">Privacy Share（共有時は常にオン）</h1>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; font-weight: 800; letter-spacing: 1.2px; color: #6f664d">アプリ内の記録</span>
+      <div style="position: relative; height: 200px; border-radius: 18px; background: #cbe8b4; overflow: hidden">
+        <svg width="330" height="200" viewBox="0 0 300 240" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+          <polyline points="40,200 40,150 40,120 90,60 170,50 230,90 260,160 210,200 150,190 110,215" fill="none" stroke="#2f7149" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></polyline>
+          <circle cx="40" cy="200" r="8" fill="#2f7149" stroke="#fffdf5" stroke-width="3"></circle>
+          <circle cx="110" cy="215" r="8" fill="#c62f2f" stroke="#fffdf5" stroke-width="3"></circle>
+        </svg>
+        <span style="position: absolute; left: 50px; top: 160px; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #fffdf5">スタート 07:12</span>
+        <span style="position: absolute; left: 118px; top: 172px; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #fffdf5">ゴール</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; font-weight: 800; letter-spacing: 1.2px; color: #6f664d">共有画像に描くもの</span>
+      <div style="position: relative; height: 200px; border-radius: 18px; background: #cbe8b4; overflow: hidden">
+        <svg width="330" height="200" viewBox="0 0 300 240" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+          <polyline points="40,200 40,150" fill="none" stroke="#6f664d" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"></polyline>
+          <polyline points="150,190 110,215" fill="none" stroke="#6f664d" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"></polyline>
+          <polyline points="40,150 40,120 90,60 170,50 230,90 260,160 210,200 150,190" fill="none" stroke="#2f7149" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        </svg>
+        <span style="position: absolute; left: 52px; top: 166px; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #fffdf5; color: #6f664d">ここは描かない</span>
+        <span style="position: absolute; left: 150px; top: 120px; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #fffdf5; color: #6f664d">ここも描かない</span>
+      </div>
+    </div>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; font-size: 13px; line-height: 1.45">
+    <span>・スタートとゴールの前後 200m を描かない（短いRUNは全長の15%まで）</span>
+    <span>・時刻は出さず、日付だけにする</span>
+    <span>・地図・地名・道路名は元から描かない（軌跡の形だけ）</span>
+    <span>・写真の撮影地などの情報は引き継がない（描き直した新しい画像）</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":760,"height":440}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+{
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "ひまわり畑と草原"
+    },
+    {
+      "id": "page-2",
+      "name": "検討した3方向"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1240,
+      "h": 900,
+      "page": "page-1",
+      "title": "ひまわり畑と草原"
+    },
+    {
+      "file": "Home.dc.html",
+      "x": 0,
+      "y": 1060,
+      "w": 390,
+      "h": 844,
+      "page": "page-1",
+      "title": "ホーム"
+    },
+    {
+      "file": "Run.dc.html",
+      "x": 470,
+      "y": 1060,
+      "w": 390,
+      "h": 844,
+      "page": "page-1",
+      "title": "RUN中"
+    },
+    {
+      "file": "Summary.dc.html",
+      "x": 940,
+      "y": 1060,
+      "w": 390,
+      "h": 844,
+      "page": "page-1",
+      "title": "サマリー"
+    },
+    {
+      "file": "Collection.dc.html",
+      "x": 1410,
+      "y": 1060,
+      "w": 390,
+      "h": 844,
+      "page": "page-1",
+      "title": "コレクション"
+    },
+    {
+      "file": "Badges.dc.html",
+      "x": 1880,
+      "y": 1060,
+      "w": 390,
+      "h": 844,
+      "page": "page-1",
+      "title": "バッジ"
+    },
+    {
+      "file": "DirAHome.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "page-2",
+      "title": "A 冒険手帳 ／ ホーム"
+    },
+    {
+      "file": "DirARun.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "page-2",
+      "title": "A 冒険手帳 ／ RUN中"
+    },
+    {
+      "file": "DirBHome.dc.html",
+      "x": 1040,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "page-2",
+      "title": "B ゲーム画面 ／ ホーム"
+    },
+    {
+      "file": "DirBRun.dc.html",
+      "x": 1510,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "page-2",
+      "title": "B ゲーム画面 ／ RUN中"
+    },
+    {
+      "file": "DirCHome.dc.html",
+      "x": 2080,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "page-2",
+      "title": "C やわらかミニマル ／ ホーム"
+    },
+    {
+      "file": "DirCRun.dc.html",
+      "x": 2550,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "page-2",
+      "title": "C やわらかミニマル ／ RUN中"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "note-final",
+      "x": 0,
+      "y": -150,
+      "w": 560,
+      "page": "page-1",
+      "text": "C案の骨格に、ひまわりと草原の世界を載せた案。\n装飾はハムスターと同じドット絵の生成器で描いている。"
+    },
+    {
+      "id": "note-dirs",
+      "x": 0,
+      "y": -150,
+      "w": 520,
+      "page": "page-2",
+      "text": "最初に比較した3方向。記録として残してある。"
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "page-1"
+  }
+}

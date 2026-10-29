@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>コレクションの長押しメニュー</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#2f7149}a:hover{color:#225737}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #fdf8ea; font-family: -apple-system, 'Hiragino Sans', system-ui, sans-serif; color: #2f2a1c">
+  <div style="height: 54px"></div>
+  <div style="height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px">
+    <span style="color: #2f7149; font-size: 17px; padding: 0 8px">‹ 戻る</span>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2f7149" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 10px"><circle cx="12" cy="9" r="5"></circle><path d="M9 13.5L7.5 21l4.5-2.5 4.5 2.5L15 13.5"></path></svg>
+  </div>
+  <h1 style="margin: 0; padding: 2px 20px 12px; font-size: 34px; font-weight: 800">コレクション</h1>
+  <div style="margin: 0 20px 16px; padding: 16px; border-radius: 22px; background: #cbe8b4; display: flex; align-items: center; gap: 12px">
+    <img src="/_blob/41750588c0a03f4e9b7eaa572283e396" alt="" style="width: 52px; height: 52px; image-rendering: pixelated">
+    <div style="display: flex; flex-direction: column">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px">累計冒険距離・2 RUN</span>
+      <span style="font-size: 32px; font-weight: 900">8.34 km</span>
+    </div>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 0 20px">
+    <div style="border-radius: 22px; background: #fffdf5; overflow: hidden; box-shadow: 0 2px 16px -8px rgba(47,42,28,0.35)">
+      <div style="height: 116px; background: #cbe8b4; position: relative">
+        <svg width="165" height="116" viewBox="0 0 300 240" aria-hidden="true"><polyline points="40,150 40,120 90,60 170,50 230,90 260,160 210,200 150,190" fill="none" stroke="#2f7149" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+      </div>
+      <div style="padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; font-weight: 700; color: #6f664d">2026/10/01</span>
+        <span style="font-size: 22px; font-weight: 900">5.24 km</span>
+        <span style="font-size: 13px; color: #6f664d">31:42</span>
+      </div>
+    </div>
+    <div style="border-radius: 22px; background: #fffdf5; overflow: hidden; box-shadow: 0 2px 16px -8px rgba(47,42,28,0.35)">
+      <div style="height: 116px; background: #cbe8b4"></div>
+      <div style="padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; font-weight: 700; color: #6f664d">2026/09/28</span>
+        <span style="font-size: 22px; font-weight: 900">3.10 km</span>
+        <span style="font-size: 13px; color: #6f664d">19:04</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: rgba(20,18,12,0.38)"></div>
+
+  <div style="position: absolute; left: 8px; right: 8px; bottom: 34px; display: flex; flex-direction: column; gap: 8px">
+    <div style="border-radius: 14px; background: rgba(250,247,238,0.97); overflow: hidden; display: flex; flex-direction: column">
+      <span style="padding: 14px 16px; text-align: center; font-size: 13px; color: #6f664d; border-bottom: 0.5px solid #d9cfb8">2026/10/01・5.24 km</span>
+      <button style="height: 57px; border: none; border-bottom: 0.5px solid #d9cfb8; background: none; color: #2f7149; font-size: 20px; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2f7149" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M7 8l5-5 5 5"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg>
+        共有
+      </button>
+      <button style="height: 57px; border: none; background: none; color: #c62f2f; font-size: 20px">このRUNを削除</button>
+    </div>
+    <button style="height: 57px; border: none; border-radius: 14px; background: #fffdf5; color: #2f7149; font-size: 20px; font-weight: 700">キャンセル</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

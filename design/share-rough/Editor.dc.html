@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>共有の編集画面</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#2f7149}a:hover{color:#225737}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 980px; overflow: hidden; background: #fdf8ea; font-family: -apple-system, 'Hiragino Sans', system-ui, sans-serif; color: #2f2a1c">
+  <div style="height: 54px"></div>
+  <div style="height: 44px; display: flex; align-items: center; justify-content: center; position: relative">
+    <button style="position: absolute; left: 8px; min-width: 44px; height: 44px; border: none; background: none; color: #2f7149; font-size: 17px">キャンセル</button>
+    <span style="font-size: 17px; font-weight: 700">SHARE YOUR RUN</span>
+  </div>
+
+  <div style="display: flex; justify-content: center; padding: 10px 0 18px">
+    <div style="position: relative; width: 162px; height: 288px; border-radius: 16px; overflow: hidden; background: #8fa9bf; box-shadow: 0 6px 22px -10px rgba(47,42,28,0.55)">
+      <div style="position: absolute; left: -36px; top: 112px; width: 162px; height: 100px; border-radius: 50%; background: #6c8a72"></div>
+      <div style="position: absolute; left: 62px; top: 104px; width: 154px; height: 108px; border-radius: 50%; background: #5f7d65"></div>
+      <div style="position: absolute; left: 0; top: 148px; width: 162px; height: 140px; background: #4f6b4a"></div>
+      <div style="position: absolute; left: 0; top: 0; width: 162px; height: 288px; background: rgba(18,20,16,0.28)"></div>
+      <svg width="135" height="108" viewBox="0 0 300 240" aria-hidden="true" style="position: absolute; left: 14px; top: 46px">
+        <polyline points="40,150 40,120 90,60 170,50 230,90 260,160 210,200 150,190" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      </svg>
+      <img src="/_blob/fdb15bb06b298a9e004cdf0d93f6c1c3" alt="" style="position: absolute; left: 70px; top: 113px; width: 22px; height: 22px; transform: scaleX(-1); image-rendering: pixelated">
+      <div style="position: absolute; left: 14px; top: 168px; color: #ffffff; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 34px; font-weight: 900; letter-spacing: -1px; line-height: 1">5.24<span style="font-size: 11px; letter-spacing: 0"> KM</span></span>
+        <span style="font-size: 10px; font-weight: 800">31:42　6'03" /km</span>
+        <span style="font-size: 7px; font-weight: 800; opacity: 0.85">ころ と走った ・ FIRST 5K</span>
+      </div>
+      <span style="position: absolute; right: 10px; top: 222px; color: #ffffff; font-size: 6px; font-weight: 900; letter-spacing: 1.4px">SCURRIGO</span>
+    </div>
+  </div>
+
+  <div style="padding: 0 20px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; color: #6f664d">背景</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 3px; border-radius: 14px; background: #ece2cc">
+        <button style="height: 40px; border: none; border-radius: 11px; background: #fffdf5; box-shadow: 0 1px 4px rgba(47,42,28,0.2); font-size: 15px; font-weight: 700; color: #2f2a1c">写真</button>
+        <button style="height: 40px; border: none; border-radius: 11px; background: none; font-size: 15px; font-weight: 600; color: #6f664d">標準（草原）</button>
+      </div>
+      <button style="height: 44px; border: none; border-radius: 14px; background: #fffdf5; color: #2f7149; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f7149" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 16l-5-5-9 8"></path></svg>
+        写真を選び直す
+      </button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; color: #6f664d">レイアウト</span>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <button style="height: 56px; border-radius: 16px; border: 1.5px solid #2f7149; background: #e4f2e6; color: #2f7149; font-size: 15px; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">軌跡が主役<span style="font-size: 11px; font-weight: 600">景色を広く</span></button>
+        <button style="height: 56px; border-radius: 16px; border: 1.5px solid transparent; background: #fffdf5; color: #2f2a1c; font-size: 15px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">数値が主役<span style="font-size: 11px; font-weight: 600; color: #6f664d">距離を大きく</span></button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 1.2px; color: #6f664d">表示する項目</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #2f7149; background: #e4f2e6; color: #2f7149; font-size: 15px; font-weight: 800">距離</button>
+        <button style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #2f7149; background: #e4f2e6; color: #2f7149; font-size: 15px; font-weight: 800">時間</button>
+        <button style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #2f7149; background: #e4f2e6; color: #2f7149; font-size: 15px; font-weight: 800">ペース</button>
+        <button style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #2f7149; background: #e4f2e6; color: #2f7149; font-size: 15px; font-weight: 800">日付</button>
+        <button style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #2f7149; background: #e4f2e6; color: #2f7149; font-size: 15px; font-weight: 800">名前（ころ）</button>
+        <button style="height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid transparent; background: #fffdf5; color: #2f2a1c; font-size: 15px; font-weight: 600">バッジ</button>
+      </div>
+    </div>
+
+    <div style="border-radius: 18px; background: #fffdf5; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start">
+      <div style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; background: #e4f2e6; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f7149" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+      </div>
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 16px; font-weight: 700">Privacy Share</span>
+        <span style="font-size: 12px; color: #6f664d; line-height: 1.45">スタートとゴールの前後200mを描かず、時刻を出しません。</span>
+      </div>
+      <label style="display: flex; align-items: center">
+        <input type="checkbox" checked aria-label="Privacy Share" style="position: absolute; opacity: 0; width: 1px; height: 1px">
+        <span style="width: 51px; height: 31px; border-radius: 999px; background: #2f7149; position: relative; display: block">
+          <span style="position: absolute; right: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.2)"></span>
+        </span>
+      </label>
+    </div>
+
+    <button style="height: 58px; border: none; border-radius: 20px; background: #2f7149; box-shadow: 0 5px 0 #1f4b30; color: #ffffff; font-size: 19px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M7 8l5-5 5 5"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg>
+      共有する
+    </button>
+    <span style="text-align: center; font-size: 12px; color: #6f664d; margin-top: -8px">iOSの共有シートが開きます（Instagram・TikTok・「画像を保存」など）</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":980}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
