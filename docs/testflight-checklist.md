@@ -60,7 +60,7 @@ App Store Connect で必須項目です。無料で、独自ドメインも要�
 
 ### 1-4. ポリシーの連絡先を埋める
 
-`docs/privacy-policy.md` の末尾が `[連絡先メールアドレスをここに記入]` のままです。
+連絡先は `docs/privacy-policy.md` の末尾に記入済みです。変更するときは同じ場所を書き換えます。
 書き換えたら `app/` で `dart run tool/generate_privacy_policy.dart` を実行して、アプリ内表示とHTMLを再生成してください。
 
 ### 1-5. J-PlatPat での商標調査（D-03）
