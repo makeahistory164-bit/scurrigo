@@ -81,18 +81,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     _LocationPermissionTile(readinessAsync: locationAsync),
                   ],
                 ),
-                const ScurrigoGroupedSection(
-                  header: '表示',
-                  footer: 'MVPでは距離の単位を変更できません。',
-                  dividerInset: 58,
-                  children: [
-                    ScurrigoListRow(
-                      icon: CupertinoIcons.arrow_left_right,
-                      title: '距離の単位',
-                      value: 'km',
-                    ),
-                  ],
-                ),
                 ScurrigoGroupedSection(
                   header: 'データ',
                   footer: '書き出したファイルは「ファイル」App の「このiPhone内」→「SCURRIGO」に保存されます。',
@@ -112,7 +100,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ScurrigoListRow(
                       icon: CupertinoIcons.square_arrow_up,
                       title: 'RUNデータを書き出す（完全版）',
-                      subtitle: 'RUN、測位点、バッジ、天気を含むJSON',
+                      subtitle: '走ったルートの位置情報、バッジ、天気を含むJSONファイル',
                       showChevron: false,
                       trailing: _exportingKind == RunExportKind.full
                           ? const ScurrigoActivity()
@@ -122,7 +110,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ScurrigoListRow(
                       icon: CupertinoIcons.doc_text,
                       title: 'RUNデータを書き出す（集計のみ）',
-                      subtitle: '緯度経度を含まないテスター共有用JSON',
+                      subtitle: '位置情報を含まない、距離や時間だけのJSONファイル',
                       showChevron: false,
                       trailing: _exportingKind == RunExportKind.summary
                           ? const ScurrigoActivity()
@@ -344,15 +332,7 @@ class _UserRecordsPanel extends StatelessWidget {
                 : formatRunDate(records.firstRunDate!),
           ),
           ScurrigoListRow(
-            title: '2回目のRUN',
-            value: _yesNo(records.hasSecondRun),
-          ),
-          ScurrigoListRow(
-            title: '初回から7日以内の再RUN',
-            value: _yesNo(records.reranWithinSevenDays),
-          ),
-          ScurrigoListRow(
-            title: 'RUN REPLAY 再生回数',
+            title: 'REPLAY を見た回数',
             value: '${records.replayPlayCount} 回',
           ),
         ],
@@ -365,8 +345,6 @@ class _UserRecordsPanel extends StatelessWidget {
       ),
     );
   }
-
-  static String _yesNo(bool value) => value ? 'はい' : 'いいえ';
 }
 
 class _AppInfoPanel extends StatelessWidget {

@@ -18,6 +18,9 @@
 | ファイル共有（`UIFileSharingEnabled`） | 完了 |
 | 輸出コンプライアンス（`ITSAppUsesNonExemptEncryption: false`） | 完了 |
 | プライバシーポリシー本文とHTML | 完了 |
+| iPhone 専用（`TARGETED_DEVICE_FAMILY = 1`）・縦向きのみ | 完了 |
+| プライバシーマニフェスト（`ios/Runner/PrivacyInfo.xcprivacy`） | 完了（アップロード時の判定は要確認。下記 4） |
+| 写真への保存の権限文言（`NSPhotoLibraryAddUsageDescription`） | 完了 |
 | バンドルID `com.scurrigo.scurrigo` | 要確認（下記 2-1） |
 
 ---
@@ -33,6 +36,9 @@ Simulator では GPS の精度も消費電力も再現できません。
 - 途中でポケットに入れて画面を消しても記録が続くか
 - 建物に入るなど GPS が途切れた状態で FINISH を押しても保存されるか
   （ここは過去にハングの不具合があった箇所です）
+- カウントダウンの「中止」でホームへ戻り、RUN が残らないか
+- SHARE YOUR RUN の画像を Instagram ストーリーズなどへ実際に渡し、
+  文字が SNS 側のボタンと重ならないか
 
 ### 1-2. バッテリー消費テスト（NFR-02）
 
@@ -44,6 +50,9 @@ Simulator では GPS の精度も消費電力も再現できません。
 `docs/privacy-policy.html` を GitHub Pages に置き、URLを控えます。
 App Store Connect で必須項目です。無料で、独自ドメインも要りません。
 
+開発用リポジトリ `scurrigo` は非公開のままにし、公開用のリポジトリを別に作ります
+（無料プランの GitHub Pages は公開リポジトリが必要です）。
+
 1. GitHub に公開リポジトリを作る
 2. `privacy-policy.html` を `index.html` としてコミット
 3. Settings → Pages → Branch を `main` / `root` にして保存
@@ -52,7 +61,7 @@ App Store Connect で必須項目です。無料で、独自ドメインも要�
 ### 1-4. ポリシーの連絡先を埋める
 
 `docs/privacy-policy.md` の末尾が `[連絡先メールアドレスをここに記入]` のままです。
-書き換えたら `python3 docs/gen_policy.py` を実行して、アプリ内表示とHTMLを再生成してください。
+書き換えたら `app/` で `dart run tool/generate_privacy_policy.dart` を実行して、アプリ内表示とHTMLを再生成してください。
 
 ### 1-5. J-PlatPat での商標調査（D-03）
 
@@ -114,11 +123,18 @@ App Store Connect で必須項目です。無料で、独自ドメインも要�
 
 **連絡先**：1-4 で決めたメールアドレス
 
-### 3-4. スクリーンショット
+### 3-4. App Review への情報（審査メモ）
 
-`scurrigo/design/` のデザインキャンバスに 1290×2796（iPhone 6.9インチ）の
-スクリーンショット3枚を用意してあります。**数値は見本なので、実データに
-差し替えてから提出してください。**
+> アカウント登録は不要で、起動後すぐに使えます。
+> バックグラウンドの位置情報は、RUN 中に画面を消したり他のアプリへ移動しても
+> 記録が途切れないようにするためだけに使います。RUN START から FINISH までの間以外は取得しません。
+> 取得した位置情報は端末の外へ送信しません。
+
+### 3-5. スクリーンショット
+
+`scurrigo/design/` のスクリーンショットは UI 刷新前のものなので使いません。
+iPhone 6.9インチ（iPhone 17 Pro Max の Simulator で 1320×2868）で、
+**実際に走った自然な数値の記録**を使って撮り直してください。
 
 ---
 
@@ -137,6 +153,10 @@ Transporter で App Store Connect へアップロードします。
 - 外部テスター（最大10,000人）：初回のみ Beta App Review が必要（通常1〜2日）
 
 まずは内部テスターで自分の端末に配信し、動作を確認してから外部へ広げてください。
+
+アップロード後、Apple から `ITMS-91053` などプライバシーマニフェストの指摘メールが
+届いていないか確認してください。`sqlite3.framework` がファイル日時とディスク容量の API を
+使っているため、`PrivacyInfo.xcprivacy` で C617.1 と E174.1 を申告しています。
 
 ---
 
