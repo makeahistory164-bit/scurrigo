@@ -6,8 +6,16 @@ OUTL, EYE, PINK, WHT = '#c38364', '#2b0201', '#fdab9c', '#fffdf8'
 SHADE = '#dcae72'
 
 # 目の描き方。EYE_R を小さくすると参照写真のような点目になる。
-EYE_R = 1.6
-EYE_HIGHLIGHT = False
+EYE_R = 2.3
+EYE_HIGHLIGHT = True
+
+def eye_glint(g, cx, cy):
+    """目の左上寄りに1マスの光を入れる。周りを黒で囲んで光に見えるようにする。"""
+    cells = [(y, x) for y, row in enumerate(g) for x, c in enumerate(row)
+             if c == EYE and abs(x + 0.5 - cx) <= 3 and abs(y + 0.5 - cy) <= 3]
+    top = min(y for y, _ in cells)
+    left = min(x for _, x in cells)
+    g[top + 1][left + 1] = WHT
 
 def grid(n):
     return [[None] * n for _ in range(n)]
@@ -68,7 +76,7 @@ def front_grid(f=0):
     ell(g, 9.5, 7.4, 2.4, 2.4, PINK); ell(g, 30.5, 7.4, 2.4, 2.4, PINK)
     ell(g, 14.6, 15.4, EYE_R, EYE_R, EYE); ell(g, 25.4, 15.4, EYE_R, EYE_R, EYE)
     if EYE_HIGHLIGHT:
-        ell(g, 15.4, 14.4, 0.9, 1.0, WHT); ell(g, 26.2, 14.4, 0.9, 1.0, WHT)
+        eye_glint(g, 14.6, 15.4); eye_glint(g, 25.4, 15.4)
     ell(g, 20, 20.2, 1.7, 1.3, PINK)
     for x, y in ((18, 22), (19, 23), (20, 23), (21, 23), (22, 22)):
         g[y][x] = OUTL
@@ -119,7 +127,7 @@ def run_grid(f=0):
     # 目はひとつだけ
     ell(g, 29.2, 17.2 + bob, EYE_R, EYE_R, EYE)
     if EYE_HIGHLIGHT:
-        ell(g, 28.4, 16.2 + bob, 0.9, 1.0, WHT)
+        eye_glint(g, 29.2, 17.2 + bob)
     # 鼻
     ell(g, 33.6, 20.8 + bob, 1.3, 1.1, PINK)
     outline(g)
