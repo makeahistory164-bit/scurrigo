@@ -13,6 +13,8 @@ import '../../data/repository/user_records_repository.dart';
 import '../../ui/scurrigo_widgets.dart';
 import '../../ui/theme.dart';
 import '../character/character.dart';
+import '../store/friends_screen.dart';
+import '../store/store_provider.dart';
 import '../character/character_naming_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../run/location_service.dart';
@@ -59,6 +61,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   header: 'いっしょに走る子',
                   dividerInset: 58,
                   children: [
+                    ScurrigoListRow(
+                      icon: CupertinoIcons.paw,
+                      title: 'なかま',
+                      onTap: ref.watch(characterChangesLockedProvider)
+                          ? null
+                          : () => openFriends(context, ref),
+                    ),
                     ScurrigoListRow(
                       icon: CupertinoIcons.pencil,
                       title: '名前',

@@ -15,6 +15,8 @@ import '../character/character_cage.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../settings/settings_screen.dart';
 import 'location_service.dart';
+import '../store/friends_screen.dart';
+import '../store/store_provider.dart';
 import 'run_active_screen.dart';
 import 'run_session_controller.dart';
 
@@ -97,6 +99,11 @@ class _RunHomeScreenState extends ConsumerState<RunHomeScreen> {
                       minHeight: 438 * MediaQuery.sizeOf(context).width / 390,
                       child: CharacterCage(
                         characters: ref.watch(ownedCharactersProvider),
+                        onTap:
+                            _runScreenOpen ||
+                                ref.watch(characterChangesLockedProvider)
+                            ? null
+                            : () => openFriends(context, ref),
                       ),
                     ),
                   ),

@@ -42,46 +42,55 @@ class RunActiveScreen extends ConsumerWidget {
       }
     });
 
-    return PopScope(
-      canPop: state.status == RunSessionStatus.idle,
-      child: Scaffold(
-        backgroundColor: c.sky,
-        body: AnimatedSwitcher(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 260),
-          layoutBuilder: (current, previous) =>
-              Stack(fit: StackFit.expand, children: [...previous, ?current]),
-          child: state.isCountingDown
-              ? _CountdownView(
-                  key: const ValueKey('countdown'),
-                  state: state,
-                  characterName: ref.watch(characterNameProvider),
-                  onSkip: () => ref
-                      .read(runSessionControllerProvider.notifier)
-                      .skipCountdown(),
-                  onCancel: () => ref
-                      .read(runSessionControllerProvider.notifier)
-                      .cancelCountdown(),
-                )
-              : _RunningView(
-                  key: const ValueKey('running'),
-                  state: state,
-                  onTogglePause: () {
-                    final controller = ref.read(
-                      runSessionControllerProvider.notifier,
-                    );
-                    HapticFeedback.lightImpact();
-                    if (state.status == RunSessionStatus.paused) {
-                      controller.resume();
-                    } else {
-                      controller.pause();
-                    }
-                  },
-                  onFinish: state.status == RunSessionStatus.finishing
-                      ? null
-                      : () => _finish(context, ref),
-                ),
+    return ProviderScope(
+      overrides: [
+        selectedCharacterProvider.overrideWithValue(
+          CharacterCatalog.byId(state.characterId),
+        ),
+      ],
+      child: PopScope(
+        canPop: state.status == RunSessionStatus.idle,
+        child: Scaffold(
+          backgroundColor: c.sky,
+          body: AnimatedSwitcher(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 260),
+            layoutBuilder: (current, previous) =>
+                Stack(fit: StackFit.expand, children: [...previous, ?current]),
+            child: state.isCountingDown
+                ? _CountdownView(
+                    key: const ValueKey('countdown'),
+                    state: state,
+                    characterName: ref.watch(
+                      characterNameForProvider(state.characterId),
+                    ),
+                    onSkip: () => ref
+                        .read(runSessionControllerProvider.notifier)
+                        .skipCountdown(),
+                    onCancel: () => ref
+                        .read(runSessionControllerProvider.notifier)
+                        .cancelCountdown(),
+                  )
+                : _RunningView(
+                    key: const ValueKey('running'),
+                    state: state,
+                    onTogglePause: () {
+                      final controller = ref.read(
+                        runSessionControllerProvider.notifier,
+                      );
+                      HapticFeedback.lightImpact();
+                      if (state.status == RunSessionStatus.paused) {
+                        controller.resume();
+                      } else {
+                        controller.pause();
+                      }
+                    },
+                    onFinish: state.status == RunSessionStatus.finishing
+                        ? null
+                        : () => _finish(context, ref),
+                  ),
+          ),
         ),
       ),
     );

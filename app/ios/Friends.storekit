@@ -1,0 +1,82 @@
+{
+  "identifier": "SCURRIGO-FRIENDS-LOCAL",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "300",
+      "familyShareable": false,
+      "internalID": "51000001",
+      "localizations": [
+        {
+          "description": "リスの絵と名前を使えます",
+          "displayName": "リス",
+          "locale": "ja_JP"
+        }
+      ],
+      "productID": "com.scurrigo.scurrigo.friend.squirrel",
+      "referenceName": "リス",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "300",
+      "familyShareable": false,
+      "internalID": "51000002",
+      "localizations": [
+        {
+          "description": "ハリネズミの絵と名前を使えます",
+          "displayName": "ハリネズミ",
+          "locale": "ja_JP"
+        }
+      ],
+      "productID": "com.scurrigo.scurrigo.friend.hedgehog",
+      "referenceName": "ハリネズミ",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "300",
+      "familyShareable": false,
+      "internalID": "51000003",
+      "localizations": [
+        {
+          "description": "モルモットの絵と名前を使えます",
+          "displayName": "モルモット",
+          "locale": "ja_JP"
+        }
+      ],
+      "productID": "com.scurrigo.scurrigo.friend.guineapig",
+      "referenceName": "モルモット",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "600",
+      "familyShareable": false,
+      "internalID": "51000004",
+      "localizations": [
+        {
+          "description": "3匹セットの絵と名前を使えます",
+          "displayName": "3匹セット",
+          "locale": "ja_JP"
+        }
+      ],
+      "productID": "com.scurrigo.scurrigo.friend.set",
+      "referenceName": "3匹セット",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "com.scurrigo.scurrigo",
+    "_askToBuyEnabled": false,
+    "_billingGracePeriodEnabled": false,
+    "_billingIssuesEnabled": false,
+    "_disableDialogs": false,
+    "_failTransactionsEnabled": false,
+    "_locale": "ja_JP",
+    "_storefront": "JPN",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

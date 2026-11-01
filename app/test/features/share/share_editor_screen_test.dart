@@ -30,7 +30,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          characterNameProvider.overrideWithValue('ころ'),
+          characterNameForProvider('hamster').overrideWithValue('ころ'),
           earnedBadgesByRunProvider.overrideWith(
             (ref) => Stream.value({
               details.summary.id: [badge],

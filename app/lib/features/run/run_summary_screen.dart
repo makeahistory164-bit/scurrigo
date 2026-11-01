@@ -47,143 +47,154 @@ class _RunSummaryScreenState extends ConsumerState<RunSummaryScreen> {
     final textTheme = Theme.of(context).textTheme;
     final adventure = AdventureLabel.forDistance(summary.distanceMeters);
 
-    return Scaffold(
-      backgroundColor: c.sky,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: const Text('RUN SUMMARY'),
-        actions: [
-          ScurrigoTextButton(
-            label: '完了',
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      body: Stack(
-        children: [
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: GrassBand(height: 120, flowerCount: 1),
-          ),
-          SafeArea(
-            top: false,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                scurrigoGutter,
-                8,
-                scurrigoGutter,
-                140,
-              ),
-              children: [
-                _AdventureBanner(
-                  characterName: ref.watch(characterNameProvider),
-                  adventure: adventure,
-                  distance: formatDistance(summary.distanceMeters),
-                ),
-                const SizedBox(height: 18),
-                ScurrigoGroupedSection(
-                  children: [
-                    _SummaryMetric(
-                      label: '距離',
-                      value: formatDistance(summary.distanceMeters),
-                    ),
-                    _SummaryMetric(
-                      label: '時間',
-                      value: formatDuration(summary.duration.inMilliseconds),
-                    ),
-                    _SummaryMetric(
-                      label: '平均ペース',
-                      value: formatPace(summary.avgPaceSecondsPerKm),
-                    ),
-                  ],
-                ),
-                const ScurrigoSectionLabel('今日の天気'),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final weather in RunWeather.values)
-                      ScurrigoChip(
-                        selected: _selectedWeather == weather,
-                        onTap: () => _selectWeather(weather),
-                        icon: ExcludeSemantics(child: Text(weather.icon)),
-                        label: weather.label,
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 26),
-                ScurrigoSectionLabel(
-                  '獲得バッジ',
-                  trailing: _loadingBadges
-                      ? const ScurrigoActivity(radius: 8)
-                      : null,
-                ),
-                if (_loadingBadges && _badges.isEmpty)
-                  Text('確認しています…', style: textTheme.bodyMedium)
-                else
-                  EarnedBadgeWrap(badges: _badges),
-                const SizedBox(height: 28),
-                ScurrigoPrimaryButton(
-                  label: 'SHARE YOUR RUN',
-                  icon: CupertinoIcons.share,
-                  tone: ScurrigoButtonTone.leaf,
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        fullscreenDialog: true,
-                        builder: (_) =>
-                            ShareEditorScreen(details: widget.details),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '写真に軌跡と${ref.watch(characterNameProvider)}を重ねた画像をつくります',
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodySmall,
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: ScurrigoPressable(
-                        onTap: () {
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  RunReplayScreen(details: widget.details),
-                            ),
-                          );
-                        },
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        child: const Center(child: Text('もう一度見る')),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ScurrigoPressable(
-                        onTap: () {
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const RunCollectionScreen(),
-                            ),
-                          );
-                        },
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        child: const Center(child: Text('コレクションへ')),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+    return ProviderScope(
+      overrides: [
+        selectedCharacterProvider.overrideWithValue(
+          CharacterCatalog.byId(widget.details.summary.characterId),
+        ),
+      ],
+      child: Scaffold(
+        backgroundColor: c.sky,
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          title: const Text('RUN SUMMARY'),
+          actions: [
+            ScurrigoTextButton(
+              label: '完了',
+              onPressed: () => Navigator.of(context).pop(),
             ),
-          ),
-        ],
+            const SizedBox(width: 4),
+          ],
+        ),
+        body: Stack(
+          children: [
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: GrassBand(height: 120, flowerCount: 1),
+            ),
+            SafeArea(
+              top: false,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  scurrigoGutter,
+                  8,
+                  scurrigoGutter,
+                  140,
+                ),
+                children: [
+                  _AdventureBanner(
+                    characterName: ref.watch(
+                      characterNameForProvider(
+                        widget.details.summary.characterId,
+                      ),
+                    ),
+                    adventure: adventure,
+                    distance: formatDistance(summary.distanceMeters),
+                  ),
+                  const SizedBox(height: 18),
+                  ScurrigoGroupedSection(
+                    children: [
+                      _SummaryMetric(
+                        label: '距離',
+                        value: formatDistance(summary.distanceMeters),
+                      ),
+                      _SummaryMetric(
+                        label: '時間',
+                        value: formatDuration(summary.duration.inMilliseconds),
+                      ),
+                      _SummaryMetric(
+                        label: '平均ペース',
+                        value: formatPace(summary.avgPaceSecondsPerKm),
+                      ),
+                    ],
+                  ),
+                  const ScurrigoSectionLabel('今日の天気'),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final weather in RunWeather.values)
+                        ScurrigoChip(
+                          selected: _selectedWeather == weather,
+                          onTap: () => _selectWeather(weather),
+                          icon: ExcludeSemantics(child: Text(weather.icon)),
+                          label: weather.label,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 26),
+                  ScurrigoSectionLabel(
+                    '獲得バッジ',
+                    trailing: _loadingBadges
+                        ? const ScurrigoActivity(radius: 8)
+                        : null,
+                  ),
+                  if (_loadingBadges && _badges.isEmpty)
+                    Text('確認しています…', style: textTheme.bodyMedium)
+                  else
+                    EarnedBadgeWrap(badges: _badges),
+                  const SizedBox(height: 28),
+                  ScurrigoPrimaryButton(
+                    label: 'SHARE YOUR RUN',
+                    icon: CupertinoIcons.share,
+                    tone: ScurrigoButtonTone.leaf,
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          fullscreenDialog: true,
+                          builder: (_) =>
+                              ShareEditorScreen(details: widget.details),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '写真に軌跡と${ref.watch(characterNameForProvider(widget.details.summary.characterId))}を重ねた画像をつくります',
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: ScurrigoPressable(
+                          onTap: () {
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    RunReplayScreen(details: widget.details),
+                              ),
+                            );
+                          },
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          child: const Center(child: Text('もう一度見る')),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ScurrigoPressable(
+                          onTap: () {
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const RunCollectionScreen(),
+                              ),
+                            );
+                          },
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          child: const Center(child: Text('コレクションへ')),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

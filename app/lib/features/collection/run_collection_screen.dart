@@ -338,10 +338,13 @@ class _RunCard extends StatelessWidget {
                         fit: StackFit.expand,
                         children: [
                           _RunThumbnail(path: run.thumbnailPath),
-                          const Positioned(
+                          Positioned(
                             right: 6,
                             bottom: 4,
-                            child: CharacterRunner(size: 36),
+                            child: CharacterRunner(
+                              size: 36,
+                              characterId: run.characterId,
+                            ),
                           ),
                         ],
                       ),

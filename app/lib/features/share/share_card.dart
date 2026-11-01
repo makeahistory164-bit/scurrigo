@@ -1,6 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../character/character.dart';
 
 import '../../core/format/duration_format.dart';
 import '../../core/format/pace_format.dart';
@@ -55,16 +58,23 @@ class ShareCard extends StatelessWidget {
           );
 
     // 共有画像は端末のテーマ・文字サイズに左右されない。
-    return Theme(
-      data: buildScurrigoTheme(Brightness.light),
-      child: MediaQuery(
-        data: const MediaQueryData(
-          size: size,
-          devicePixelRatio: 1,
-          textScaler: TextScaler.noScaling,
-          platformBrightness: Brightness.light,
+    return ProviderScope(
+      overrides: [
+        selectedCharacterProvider.overrideWithValue(
+          CharacterCatalog.byId(details.summary.characterId),
         ),
-        child: SizedBox.fromSize(size: size, child: child),
+      ],
+      child: Theme(
+        data: buildScurrigoTheme(Brightness.light),
+        child: MediaQuery(
+          data: const MediaQueryData(
+            size: size,
+            devicePixelRatio: 1,
+            textScaler: TextScaler.noScaling,
+            platformBrightness: Brightness.light,
+          ),
+          child: SizedBox.fromSize(size: size, child: child),
+        ),
       ),
     );
   }

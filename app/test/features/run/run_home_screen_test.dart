@@ -53,7 +53,7 @@ void main() {
         expect(tester.takeException(), isNull);
         final cage = tester.widget<CharacterCage>(find.byType(CharacterCage));
         expect(cage.characters.length, 1);
-        expect(cage.onTap, isNull);
+        expect(cage.onTap, isNotNull);
         expect(
           find.descendant(
             of: find.byType(CharacterCage),

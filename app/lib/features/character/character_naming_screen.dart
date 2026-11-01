@@ -11,7 +11,7 @@ import 'character_view.dart';
 
 /// 初回起動の1ステップ目。いっしょに走るハムスターに名前をつける。
 ///
-/// 保存すると settings の character_name が埋まり、OnboardingGate が
+/// 保存すると character_names の hamster 行が埋まり、OnboardingGate が
 /// 次の位置情報の説明へ自動で切り替える。
 class CharacterNamingScreen extends ConsumerStatefulWidget {
   const CharacterNamingScreen({super.key});
@@ -142,7 +142,13 @@ class _CharacterNamingScreenState extends ConsumerState<CharacterNamingScreen> {
 
 /// 設定から名前を変える画面。
 class CharacterRenameScreen extends ConsumerStatefulWidget {
-  const CharacterRenameScreen({super.key});
+  const CharacterRenameScreen({
+    super.key,
+    this.characterId,
+    this.allowSkip = false,
+  });
+  final String? characterId;
+  final bool allowSkip;
 
   @override
   ConsumerState<CharacterRenameScreen> createState() =>
@@ -151,13 +157,15 @@ class CharacterRenameScreen extends ConsumerStatefulWidget {
 
 class _CharacterRenameScreenState extends ConsumerState<CharacterRenameScreen> {
   late final TextEditingController _controller;
+  late final String _characterId;
   bool _saving = false;
 
   @override
   void initState() {
     super.initState();
+    _characterId = widget.characterId ?? ref.read(selectedCharacterProvider).id;
     _controller = TextEditingController(
-      text: ref.read(appSettingsProvider).valueOrNull?.characterName ?? '',
+      text: ref.read(characterNamesProvider).valueOrNull?[_characterId] ?? '',
     );
   }
 
@@ -178,8 +186,17 @@ class _CharacterRenameScreenState extends ConsumerState<CharacterRenameScreen> {
         return Scaffold(
           backgroundColor: c.sky,
           appBar: AppBar(
-            title: const Text('名前'),
+            title: Text(
+              widget.characterId == null
+                  ? '名前'
+                  : '${CharacterCatalog.byId(widget.characterId).name}の名前',
+            ),
             actions: [
+              if (widget.allowSkip)
+                ScurrigoTextButton(
+                  label: 'スキップ',
+                  onPressed: _saving ? null : () => Navigator.of(context).pop(),
+                ),
               ScurrigoTextButton(
                 label: '保存',
                 onPressed: canSave ? _save : null,
@@ -198,10 +215,16 @@ class _CharacterRenameScreenState extends ConsumerState<CharacterRenameScreen> {
                 24,
               ),
               children: [
-                Center(child: _NamePreview(name: value.text.trim())),
+                Center(
+                  child: _NamePreview(
+                    name: value.text.trim(),
+                    characterId: _characterId,
+                  ),
+                ),
                 const SizedBox(height: 24),
                 CharacterNameForm(
                   controller: _controller,
+                  characterId: _characterId,
                   autofocus: true,
                   onSubmitted: canSave ? _save : null,
                 ),
@@ -218,11 +241,23 @@ class _CharacterRenameScreenState extends ConsumerState<CharacterRenameScreen> {
       return;
     }
     setState(() => _saving = true);
-    await ref
-        .read(settingsRepositoryProvider)
-        .setCharacterName(_controller.text);
-    if (mounted) {
-      Navigator.of(context).pop();
+    try {
+      await ref
+          .read(settingsRepositoryProvider)
+          .setCharacterName(_controller.text, characterId: _characterId);
+      if (mounted) Navigator.of(context).pop();
+    } on Object {
+      if (mounted) {
+        setState(() => _saving = false);
+        await showScurrigoAlert<void>(
+          context: context,
+          title: '名前を保存できませんでした',
+          message: 'もう一度試してください。',
+          actions: const [
+            ScurrigoAlertAction(label: 'OK', value: null, isDefault: true),
+          ],
+        );
+      }
     }
   }
 }
@@ -232,11 +267,13 @@ class CharacterNameForm extends StatelessWidget {
   const CharacterNameForm({
     super.key,
     required this.controller,
+    this.characterId = 'hamster',
     this.autofocus = false,
     this.onSubmitted,
   });
 
   final TextEditingController controller;
+  final String characterId;
   final bool autofocus;
   final VoidCallback? onSubmitted;
 
@@ -263,7 +300,7 @@ class CharacterNameForm extends StatelessWidget {
           autofocus: autofocus,
           // 日本語入力の変換中は切り詰めない（iOS の既定の挙動に任せる）。
           maxLength: CharacterName.maxLength,
-          placeholder: '例：${CharacterName.suggestions.first}',
+          placeholder: '例：${CharacterName.forCharacter(characterId).first}',
           placeholderStyle: textTheme.titleLarge?.copyWith(
             color: c.muted.withValues(alpha: 0.6),
             fontWeight: FontWeight.w600,
@@ -286,7 +323,7 @@ class CharacterNameForm extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final suggestion in CharacterName.suggestions)
+            for (final suggestion in CharacterName.forCharacter(characterId))
               ValueListenableBuilder<TextEditingValue>(
                 valueListenable: controller,
                 builder: (context, value, _) => ScurrigoChip(
@@ -312,7 +349,8 @@ class CharacterNameForm extends StatelessWidget {
 
 /// 草地に立つハムスターと、入力中の名前の札。
 class _NamePreview extends StatelessWidget {
-  const _NamePreview({required this.name});
+  const _NamePreview({required this.name, this.characterId});
+  final String? characterId;
 
   final String name;
 
@@ -362,7 +400,9 @@ class _NamePreview extends StatelessWidget {
                     bottom: 0,
                     child: GrassBand(height: 40, showFlowers: false),
                   ),
-                  const Center(child: CharacterFront(size: 92)),
+                  Center(
+                    child: CharacterFront(size: 92, characterId: characterId),
+                  ),
                 ],
               ),
             ),

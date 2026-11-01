@@ -167,7 +167,7 @@ INSERT INTO run_badges (
           .select(database.runPolylineSimplified)
           .get();
 
-      expect(database.schemaVersion, 4);
+      expect(database.schemaVersion, 5);
       expect(settingsRows.single.characterName, isNull);
       expect(settingsRows, hasLength(1));
       expect(settingsRows.single.id, 1);
@@ -189,6 +189,12 @@ INSERT INTO run_badges (
           databaseFile,
           setup: (rawDatabase) {
             rawDatabase
+              ..execute('''CREATE TABLE runs (
+                id TEXT NOT NULL PRIMARY KEY, started_at INTEGER NOT NULL,
+                finished_at INTEGER NULL, duration_ms INTEGER NOT NULL DEFAULT 0,
+                distance_m REAL NOT NULL DEFAULT 0, avg_pace_s_per_km REAL NULL,
+                weather TEXT NULL, thumbnail_path TEXT NULL,
+                status TEXT NOT NULL DEFAULT 'incomplete')''')
               ..execute('''
 CREATE TABLE badges (
   id TEXT NOT NULL PRIMARY KEY,

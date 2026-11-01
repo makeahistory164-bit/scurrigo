@@ -72,260 +72,278 @@ class _ShareEditorScreenState extends ConsumerState<ShareEditorScreen> {
         ? trimRouteForPrivacy(fallbackSegments)
         : fallbackSegments;
 
-    return Scaffold(
-      backgroundColor: c.sky,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        // 「キャンセル」が1行に収まる幅（左右の余白込み）。
-        leadingWidth: 124,
-        leading: ScurrigoTextButton(
-          label: 'キャンセル',
-          onPressed: _sharing ? null : () => Navigator.of(context).pop(),
+    return ProviderScope(
+      overrides: [
+        selectedCharacterProvider.overrideWithValue(
+          CharacterCatalog.byId(widget.details.summary.characterId),
         ),
-        title: const Text('SHARE YOUR RUN'),
-      ),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              scurrigoGutter,
-              10,
-              scurrigoGutter,
-              28,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: SizedBox(
-                    width: 162,
-                    height: 288,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: c.shadow,
-                            offset: const Offset(0, 6),
-                            blurRadius: 22,
-                            spreadRadius: -10,
-                          ),
-                        ],
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: FittedBox(
-                          fit: BoxFit.contain,
-                          child: RepaintBoundary(
-                            key: _boundaryKey,
-                            child: ShareCard(
-                              details: widget.details,
-                              segments: visibleSegments,
-                              characterName: ref.watch(characterNameProvider),
-                              badges: badges,
-                              options: _options,
-                              photoPath: _photoPath,
+      ],
+      child: Scaffold(
+        backgroundColor: c.sky,
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          // 「キャンセル」が1行に収まる幅（左右の余白込み）。
+          leadingWidth: 124,
+          leading: ScurrigoTextButton(
+            label: 'キャンセル',
+            onPressed: _sharing ? null : () => Navigator.of(context).pop(),
+          ),
+          title: const Text('SHARE YOUR RUN'),
+        ),
+        body: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                scurrigoGutter,
+                10,
+                scurrigoGutter,
+                28,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: SizedBox(
+                      width: 162,
+                      height: 288,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: c.shadow,
+                              offset: const Offset(0, 6),
+                              blurRadius: 22,
+                              spreadRadius: -10,
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: FittedBox(
+                            fit: BoxFit.contain,
+                            child: RepaintBoundary(
+                              key: _boundaryKey,
+                              child: ShareCard(
+                                details: widget.details,
+                                segments: visibleSegments,
+                                characterName: ref.watch(
+                                  characterNameForProvider(
+                                    widget.details.summary.characterId,
+                                  ),
+                                ),
+                                badges: badges,
+                                options: _options,
+                                photoPath: _photoPath,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 22),
-                const ScurrigoSectionLabel('背景'),
-                CupertinoSlidingSegmentedControl<ShareBackground>(
-                  groupValue: _options.background,
-                  thumbColor: c.panel,
-                  backgroundColor: c.rule,
-                  children: const {
-                    ShareBackground.photo: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                      child: Text('写真'),
-                    ),
-                    ShareBackground.standard: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                      child: Text('標準（草原）'),
-                    ),
-                  },
-                  onValueChanged: (value) {
-                    if (!_sharing) {
-                      unawaited(_selectBackground(value));
-                    }
-                  },
-                ),
-                if (_options.background == ShareBackground.photo) ...[
-                  const SizedBox(height: 8),
-                  ScurrigoPressable(
-                    onTap: _sharing ? null : _pickPhoto,
-                    semanticLabel: '写真を選び直す',
-                    padding: const EdgeInsets.symmetric(vertical: 11),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(CupertinoIcons.photo),
-                        SizedBox(width: 8),
-                        Text('写真を選び直す'),
-                      ],
-                    ),
+                  const SizedBox(height: 22),
+                  const ScurrigoSectionLabel('背景'),
+                  CupertinoSlidingSegmentedControl<ShareBackground>(
+                    groupValue: _options.background,
+                    thumbColor: c.panel,
+                    backgroundColor: c.rule,
+                    children: const {
+                      ShareBackground.photo: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 10),
+                        child: Text('写真'),
+                      ),
+                      ShareBackground.standard: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 10),
+                        child: Text('標準（草原）'),
+                      ),
+                    },
+                    onValueChanged: (value) {
+                      if (!_sharing) {
+                        unawaited(_selectBackground(value));
+                      }
+                    },
                   ),
-                ],
-                const SizedBox(height: 20),
-                const ScurrigoSectionLabel('レイアウト'),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _LayoutChoice(
-                        title: '軌跡が主役',
-                        subtitle: '景色を広く',
-                        selected: _options.layout == ShareLayout.route,
-                        onTap: _sharing
-                            ? null
-                            : () => _update(
-                                _options.copyWith(layout: ShareLayout.route),
-                              ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _LayoutChoice(
-                        title: '数値が主役',
-                        subtitle: '距離を大きく',
-                        selected: _options.layout == ShareLayout.metrics,
-                        onTap: _sharing
-                            ? null
-                            : () => _update(
-                                _options.copyWith(layout: ShareLayout.metrics),
-                              ),
+                  if (_options.background == ShareBackground.photo) ...[
+                    const SizedBox(height: 8),
+                    ScurrigoPressable(
+                      onTap: _sharing ? null : _pickPhoto,
+                      semanticLabel: '写真を選び直す',
+                      padding: const EdgeInsets.symmetric(vertical: 11),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(CupertinoIcons.photo),
+                          SizedBox(width: 8),
+                          Text('写真を選び直す'),
+                        ],
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 20),
-                const ScurrigoSectionLabel('表示する項目'),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _optionChip(
-                      label: '距離',
-                      selected: _options.showDistance,
-                      toggle: () => _update(
-                        _options.copyWith(showDistance: !_options.showDistance),
-                      ),
-                    ),
-                    _optionChip(
-                      label: '時間',
-                      selected: _options.showDuration,
-                      toggle: () => _update(
-                        _options.copyWith(showDuration: !_options.showDuration),
-                      ),
-                    ),
-                    _optionChip(
-                      label: 'ペース',
-                      selected: _options.showPace,
-                      toggle: () => _update(
-                        _options.copyWith(showPace: !_options.showPace),
-                      ),
-                    ),
-                    _optionChip(
-                      label: '日付',
-                      selected: _options.showDate,
-                      toggle: () => _update(
-                        _options.copyWith(showDate: !_options.showDate),
-                      ),
-                    ),
-                    _optionChip(
-                      label: '名前（${ref.watch(characterNameProvider)}）',
-                      selected: _options.showName,
-                      toggle: () => _update(
-                        _options.copyWith(showName: !_options.showName),
-                      ),
-                    ),
-                    _optionChip(
-                      label: 'バッジ',
-                      selected: _options.showBadge,
-                      enabled: badges.isNotEmpty,
-                      toggle: () {
-                        _badgeChoiceTouched = true;
-                        _update(
-                          _options.copyWith(showBadge: !_options.showBadge),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                ScurrigoCard(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
-                  radius: 18,
-                  shadow: false,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(height: 20),
+                  const ScurrigoSectionLabel('レイアウト'),
+                  Row(
                     children: [
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: c.leafLight,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: Icon(
-                            CupertinoIcons.lock_fill,
-                            size: 18,
-                            color: c.leaf,
-                          ),
+                      Expanded(
+                        child: _LayoutChoice(
+                          title: '軌跡が主役',
+                          subtitle: '景色を広く',
+                          selected: _options.layout == ShareLayout.route,
+                          onTap: _sharing
+                              ? null
+                              : () => _update(
+                                  _options.copyWith(layout: ShareLayout.route),
+                                ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Privacy Share',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'スタートとゴールの前後200mを描かず、時刻を出しません。',
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Semantics(
-                        label: 'Privacy Share',
-                        child: CupertinoSwitch(
-                          value: _options.privacyShare,
-                          activeTrackColor: c.leaf,
-                          onChanged: _sharing
+                        child: _LayoutChoice(
+                          title: '数値が主役',
+                          subtitle: '距離を大きく',
+                          selected: _options.layout == ShareLayout.metrics,
+                          onTap: _sharing
                               ? null
-                              : (value) => _update(
-                                  _options.copyWith(privacyShare: value),
+                              : () => _update(
+                                  _options.copyWith(
+                                    layout: ShareLayout.metrics,
+                                  ),
                                 ),
                         ),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 24),
-                ScurrigoPrimaryButton(
-                  label: '共有する',
-                  icon: CupertinoIcons.share,
-                  tone: ScurrigoButtonTone.leaf,
-                  loading: _sharing,
-                  onPressed: _sharing ? null : _share,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'iOSの共有シートが開きます（Instagram・TikTok・「画像を保存」など）',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
+                  const SizedBox(height: 20),
+                  const ScurrigoSectionLabel('表示する項目'),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _optionChip(
+                        label: '距離',
+                        selected: _options.showDistance,
+                        toggle: () => _update(
+                          _options.copyWith(
+                            showDistance: !_options.showDistance,
+                          ),
+                        ),
+                      ),
+                      _optionChip(
+                        label: '時間',
+                        selected: _options.showDuration,
+                        toggle: () => _update(
+                          _options.copyWith(
+                            showDuration: !_options.showDuration,
+                          ),
+                        ),
+                      ),
+                      _optionChip(
+                        label: 'ペース',
+                        selected: _options.showPace,
+                        toggle: () => _update(
+                          _options.copyWith(showPace: !_options.showPace),
+                        ),
+                      ),
+                      _optionChip(
+                        label: '日付',
+                        selected: _options.showDate,
+                        toggle: () => _update(
+                          _options.copyWith(showDate: !_options.showDate),
+                        ),
+                      ),
+                      _optionChip(
+                        label:
+                            '名前（${ref.watch(characterNameForProvider(widget.details.summary.characterId))}）',
+                        selected: _options.showName,
+                        toggle: () => _update(
+                          _options.copyWith(showName: !_options.showName),
+                        ),
+                      ),
+                      _optionChip(
+                        label: 'バッジ',
+                        selected: _options.showBadge,
+                        enabled: badges.isNotEmpty,
+                        toggle: () {
+                          _badgeChoiceTouched = true;
+                          _update(
+                            _options.copyWith(showBadge: !_options.showBadge),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  ScurrigoCard(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+                    radius: 18,
+                    shadow: false,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: c.leafLight,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Icon(
+                              CupertinoIcons.lock_fill,
+                              size: 18,
+                              color: c.leaf,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Privacy Share',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'スタートとゴールの前後200mを描かず、時刻を出しません。',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Semantics(
+                          label: 'Privacy Share',
+                          child: CupertinoSwitch(
+                            value: _options.privacyShare,
+                            activeTrackColor: c.leaf,
+                            onChanged: _sharing
+                                ? null
+                                : (value) => _update(
+                                    _options.copyWith(privacyShare: value),
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  ScurrigoPrimaryButton(
+                    label: '共有する',
+                    icon: CupertinoIcons.share,
+                    tone: ScurrigoButtonTone.leaf,
+                    loading: _sharing,
+                    onPressed: _sharing ? null : _share,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'iOSの共有シートが開きます（Instagram・TikTok・「画像を保存」など）',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

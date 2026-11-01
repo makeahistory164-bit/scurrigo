@@ -99,7 +99,11 @@ class RunDataExporter {
             ?.toUtc()
             .toIso8601String(),
         'replayPlayCount': settings.replayPlayCount,
-        'characterName': settings.characterName,
+        'selectedCharacterId': settings.selectedCharacterId,
+      },
+      'characterNames': {
+        for (final row in await database.select(database.characterNames).get())
+          row.characterId: row.name,
       },
       'badges': [
         for (final badge in badges)
@@ -115,6 +119,7 @@ class RunDataExporter {
         for (final run in runs)
           {
             'id': run.id,
+            'characterId': run.characterId,
             'startedAt': _iso(run.startedAt),
             'finishedAt': _nullableIso(run.finishedAt),
             'durationMs': run.durationMs,
@@ -173,6 +178,7 @@ class RunDataExporter {
         for (var index = 0; index < runs.length; index++)
           {
             'runNumber': index + 1,
+            'characterId': runs[index].characterId,
             'startedAt': _iso(runs[index].startedAt),
             'finishedAt': _nullableIso(runs[index].finishedAt),
             'durationMs': runs[index].durationMs,
