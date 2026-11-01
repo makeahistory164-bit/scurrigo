@@ -64,6 +64,11 @@ final selectedCharacterProvider = Provider<Character>(
   (ref) => CharacterCatalog.hamster,
 );
 
+/// 所有中の子。課金導入時にはここで所有状態を反映する。
+final ownedCharactersProvider = Provider<List<Character>>(
+  (ref) => [CharacterCatalog.hamster],
+);
+
 /// 利用者がつけた名前の決まりごと。
 class CharacterName {
   const CharacterName._();

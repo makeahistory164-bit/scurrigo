@@ -1,0 +1,130 @@
+<title>SCURRIGO 全面ホーム</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap">
+<style>
+/* 単一の見た目：端末画面を中央に置くだけのラフ */
+:root{--bg:#22362a;--fg:#fdf8ea;--muted:#bcd0b4;--sun:#f0b429;--line:#47604f;
+  --font:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);padding-block:20px 32px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{display:flex;flex-direction:column;align-items:center;gap:14px}
+canvas{display:block;width:100%;max-width:390px;height:auto;aspect-ratio:390/844;border-radius:34px;box-shadow:0 0 0 7px #101a14}
+.seg{display:flex;gap:6px;align-items:center;font-weight:700}
+button{font:inherit;color:var(--fg);background:transparent;border:2px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#2f2a1c}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+p{margin:0;max-width:390px;color:var(--muted);font-size:14px;line-height:1.6;font-weight:700;text-align:center}
+</style>
+<main>
+  <div class="seg" role="group" aria-label="持っている子の数">
+    <button id="one" type="button" aria-pressed="false">ハムスターだけ</button>
+    <button id="four" type="button" aria-pressed="true">4匹</button>
+  </div>
+  <canvas id="c" width="1170" height="2532" role="img" aria-label="ホーム画面のラフ。草原の柵の中を4匹が歩き、奥では小さく、手前では大きく見える。上に累計距離とつぎの冒険のバー、下にコレクション、バッジ、RUN STARTのボタン。"></canvas>
+  <p>試作の画面です。ボタンは押せません。数字とキャラの名前は例です。</p>
+</main>
+<script>
+const SPR=__SPRITES__;
+const NAMES=['きなこ','リス','ハリネズミ','モルモット'];
+const toImg=g=>{const o=document.createElement('canvas');o.width=o.height=40;const x=o.getContext('2d');
+  g.forEach((r,y)=>r.forEach((c,i)=>{if(c){x.fillStyle=c;x.fillRect(i,y,1,1)}}));return o};
+const IMG=SPR.map(s=>({front:toImg(s.front),run:s.run.map(toImg)}));
+const FLOWER=['....yyyy....','..yyyyyyyy..','.yyybbbbyyy.','.yybbbbbbyy.','.yybbbbbbyy.','.yyybbbbyyy.','..yyyyyyyy..','....yyyy....','.....gg.....','.gg..gg.....','..ggggg.ggg.','.....ggggg..','.....gg.....','.....gg.....'];
+const FC={y:'#f0b429',b:'#7a4a22',g:'#3f8a55'};
+const flowerImg=(()=>{const o=document.createElement('canvas');o.width=12;o.height=14;const x=o.getContext('2d');
+  FLOWER.forEach((r,y)=>[...r].forEach((c,i)=>{if(FC[c]){x.fillStyle=FC[c];x.fillRect(i,y,1,1)}}));return o})();
+
+const W=390,H=844,HORIZON=236,BACK=300,FRONT=610,cv=document.getElementById('c'),ctx=cv.getContext('2d');
+ctx.scale(3,3);ctx.imageSmoothingEnabled=false;
+// 奥行き v：0が奥の柵、1が手前の柵。u：-1〜1が左右。
+const yOf=v=>BACK+(FRONT-BACK)*v;
+const halfW=v=>100+(176-100)*v;
+const xOf=(u,v)=>W/2+u*halfW(v);
+const px=v=>1.05+(2.75-1.05)*v; // 1ドットの大きさ
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const TUFTS=Array.from({length:46},()=>({u:rnd()*2.3-1.15,v:Math.pow(rnd(),.8)*1.02,flower:rnd()<.16}));
+const FAR=Array.from({length:9},(_,i)=>({x:i*48-6+rnd()*18,s:.6+rnd()*.6}));
+// ひまわりは柵の外。奥の列、左右、手前の順に柵を囲む。
+const SUNS=[...[-1.5,-1.12,-.74,-.36,.02,.4,.78,1.16,1.54].map((u,i)=>({u,v:-.13+(i%2)*.03})),
+  ...[[1.3,.04],[1.72,.1],[1.24,.2],[1.6,.3],[1.2,.42],[1.16,.58]].flatMap(([u,v])=>[{u,v},{u:-u,v:v+.02}]),
+  {u:.8,v:1.12},{u:-.8,v:1.12},{u:.97,v:1.14},{u:-.97,v:1.14}];
+
+const dist=(a,b)=>Math.hypot((a.u-b.u)*1.0,(a.v-b.v)*1.25);
+const MIN=.52;
+function spawn(n){const a=[];let t=0;while(a.length<n&&t++<500){const k={u:rnd()*1.5-.75,v:.15+rnd()*.75};
+  if(a.every(o=>dist(o,k)>MIN))a.push({...k,i:a.length,state:'front',left:false,timer:1+rnd()*2,tu:0,tv:0,clock:rnd()*4});}return a}
+let pets=spawn(4);
+function pick(p){for(let t=0;t<30;t++){const k={u:rnd()*1.56-.78,v:.08+rnd()*.84};
+  if(pets.every(o=>o===p||dist(o,k)>MIN+.1)){p.tu=k.u;p.tv=k.v;p.state='walk';return}}
+  p.state='front';p.timer=1}
+function step(dt){for(const p of pets){p.clock+=dt;
+  if(p.state!=='walk'){p.timer-=dt;if(p.timer<=0){if(p.state==='front'||rnd()<.5)pick(p);else{p.state='front';p.timer=1.5+rnd()*2.5}}continue}
+  const dx=p.tu-p.u,dv=p.tv-p.v,l=Math.hypot(dx,dv);
+  if(l<.02){p.state='stop';p.timer=.8+rnd()*1.7;continue}
+  const sp=.13+.11*p.v,nu=p.u+dx/l*sp*dt,nv=p.v+dv/l*sp*dt,nk={u:nu,v:nv};
+  if(pets.some(o=>o!==p&&dist(o,nk)<MIN&&dist(o,nk)<dist(o,p))){p.state='stop';p.timer=.6+rnd();continue}
+  p.u=nu;p.v=nv;if(Math.abs(dx)>.01)p.left=dx<0}}
+
+const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+function rr(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+const txt=(s,x,y,sz,c,al='left',wt=900)=>{ctx.font=`${wt} ${sz}px 'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif`;ctx.fillStyle=c;ctx.textAlign=al;ctx.fillText(s,x,y)};
+
+function ground(){
+  rect(0,0,W,HORIZON,'#dcefe6');
+  for(const[x,y,w]of[[34,172,64],[250,150,84],[160,196,42]]){rect(x,y,w,9,'#fdf8ea');rect(x+9,y-7,w-24,7,'#fdf8ea')}
+  ctx.fillStyle='#b7dca6';ctx.beginPath();ctx.ellipse(70,HORIZON+8,170,34,0,Math.PI,0);ctx.fill();
+  ctx.fillStyle='#9fd08f';ctx.beginPath();ctx.ellipse(320,HORIZON+8,190,44,0,Math.PI,0);ctx.fill();
+  for(const t of FAR){const s=t.s*7,y=HORIZON;rect(t.x+s,y-s*2,s,s*2,'#7a5a38');rect(t.x,y-s*3.6,s*3,s*2.3,'#4f9862');rect(t.x+s*.5,y-s*4.4,s*2,s,'#5fa871')}
+  // 手前ほど帯を太く、濃くする
+  const bands=['#cbe8b4','#c2e3a9','#b8dd9e','#aed793','#a4d088','#9ac97d','#90c272','#86ba68'];
+  let y=HORIZON,h=9;bands.forEach((c,i)=>{const hh=i===bands.length-1?H-y:h;rect(0,y,W,hh,c);y+=hh;h*=1.42});
+}
+function post(v,u){const s=px(v),x=xOf(u,v),y=yOf(v);rect(x-2*s,y-15*s,4*s,17*s,'#7c6647');rect(x-2*s,y-15*s,1.3*s,17*s,'#94805d')}
+function fenceBack(){for(let i=0;i<=8;i++)post(0,-1.04+2.08*i/8);
+  const s=px(0);rect(xOf(-1.04,0),yOf(0)-11*s,xOf(1.04,0)-xOf(-1.04,0),2.5*s,'#8e7853');rect(xOf(-1.04,0),yOf(0)-6*s,xOf(1.04,0)-xOf(-1.04,0),2.5*s,'#8e7853')}
+function sideRail(side){ctx.strokeStyle='#8e7853';ctx.lineCap='butt';for(const k of[11,6]){ctx.lineWidth=5;ctx.beginPath();
+  ctx.moveTo(xOf(side*1.04,0),yOf(0)-k*px(0));ctx.lineTo(xOf(side*1.04,1),yOf(1)-k*px(1));ctx.stroke()}}
+function fenceFront(){for(let i=0;i<=8;i++)post(1,-1.04+2.08*i/8);
+  const s=px(1);rect(0,yOf(1)-9.5*s,W,2.8*s,'#8e7853');rect(0,yOf(1)-4.5*s,W,2.8*s,'#8e7853')}
+function tuft(t){const s=px(Math.min(t.v,1))*.95,x=xOf(t.u,t.v),y=yOf(t.v);
+  const c=t.v<.5?'#7fb96a':'#5f9f55';rect(x-3*s,y-3*s,1.2*s,3*s,c);rect(x-.6*s,y-5*s,1.2*s,5*s,c);rect(x+2*s,y-3*s,1.2*s,3*s,c);
+  if(t.flower){rect(x-1.6*s,y-7*s,3.2*s,3*s,'#fdf8ea');rect(x-.6*s,y-6*s,1.2*s,1.2*s,'#f0b429')}}
+function pet(p){const s=px(p.v),size=40*s,x=xOf(p.u,p.v),y=yOf(p.v);
+  ctx.fillStyle='rgba(39,70,42,.32)';ctx.beginPath();ctx.ellipse(x,y-1,13*s,3.4*s,0,0,7);ctx.fill();
+  const im=IMG[p.i];const spr=p.state==='walk'?im.run[Math.floor(p.clock*7)%4]:p.state==='stop'?im.run[0]:im.front;
+  ctx.save();ctx.translate(x,y-size+4*s);if(p.left&&p.state!=='front'){ctx.scale(-1,1);ctx.translate(-size,0);ctx.translate(size/2,0)}else ctx.translate(-size/2,0);
+  ctx.drawImage(spr,0,0,size,size);ctx.restore()}
+function flower(f){const s=px(f.v)*1.35,x=xOf(f.u,f.v),y=yOf(f.v);
+  ctx.fillStyle='rgba(39,70,42,.3)';ctx.beginPath();ctx.ellipse(x,y,6*s,1.5*s,0,0,7);ctx.fill();
+  ctx.drawImage(flowerImg,x-6*s,y-14*s,12*s,14*s)}
+
+function ui(){
+  txt('SCURRIGO',20,84,23,'#2f2a1c');txt('今日も、とっとこ。',20,103,12,'#6f674f','left',700);
+  ctx.strokeStyle='#6f674f';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(354,80,8,0,7);ctx.stroke();
+  for(let a=0;a<8;a++){const r=a*Math.PI/4;ctx.beginPath();ctx.moveTo(354+Math.cos(r)*9,80+Math.sin(r)*9);ctx.lineTo(354+Math.cos(r)*13,80+Math.sin(r)*13);ctx.stroke()}
+  rr(16,116,358,68,18,'rgba(255,253,244,.94)');
+  txt('累計',32,144,12,'#6f674f','left',700);txt('0.95',62,146,23,'#2f2a1c');txt('km',116,146,13,'#6f674f');
+  rr(282,128,78,24,12,'#e4f1e2');txt('1 RUN',321,145,12,'#2f7149','center');
+  rr(32,157,18,6,3,'#2f7149');
+  rr(32,167,326,5,3,'#e8dfc8');rr(32,167,310,5,3,'#2f7149');
+  txt('つぎの「近所のお散歩」まで あと 0.05 km',52,163,12,'#2f2a1c','left',700);
+  rr(120,622,150,46,14,'rgba(255,253,244,.94)');
+  txt(NAMES[0],195,642,17,'#2f2a1c','center');txt('前回 0.95 km・10月2日',195,659,11,'#5d5742','center',700);
+  rr(16,678,173,48,16,'#fffdf4');txt('コレクション',102,708,15,'#2f2a1c','center',700);
+  rr(201,678,173,48,16,'#fffdf4');txt('バッジ',287,708,15,'#2f2a1c','center',700);
+  rr(16,742,358,62,20,'#c98f12');rr(16,737,358,62,20,'#f0b429');
+  txt('▶  RUN START',195,776,22,'#3a2c08','center');
+}
+function draw(){
+  ground();SUNS.filter(f=>f.v<0).forEach(flower);fenceBack();sideRail(-1);sideRail(1);
+  const items=[...TUFTS.filter(t=>t.v<=1).map(t=>({v:t.v,d:()=>tuft(t)})),...SUNS.filter(f=>f.v>=0&&f.v<=1).map(f=>({v:f.v,d:()=>flower(f)})),...pets.map(p=>({v:p.v,d:()=>pet(p)}))];
+  items.sort((a,b)=>a.v-b.v).forEach(o=>o.d());
+  fenceFront();TUFTS.filter(t=>t.v>1).forEach(tuft);SUNS.filter(f=>f.v>1).forEach(flower);ui();
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=performance.now();
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(!reduce)step(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+const setN=n=>{pets=spawn(n);document.getElementById('one').setAttribute('aria-pressed',n===1);document.getElementById('four').setAttribute('aria-pressed',n===4)};
+document.getElementById('one').onclick=()=>setN(1);document.getElementById('four').onclick=()=>setN(4);
+</script>
