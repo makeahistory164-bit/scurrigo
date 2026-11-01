@@ -129,6 +129,15 @@ void main() {
     });
   }
 
+  testWidgets('名前が未設定の子の副題は棒線にする', (tester) async {
+    final service = FakeStoreService()..owned = {'hamster', 'squirrel'};
+    addTearDown(service.dispose);
+    await pumpFriends(tester, service);
+    await tester.pump();
+    expect(find.text('リス'), findsOneWidget);
+    expect(find.text('ー'), findsOneWidget);
+  });
+
   testWidgets('取得中の表示と常設の復元ボタン、取得失敗の表示', (tester) async {
     final service = FakeStoreService()
       ..productsCompleter = Completer<List<StoreProduct>>();

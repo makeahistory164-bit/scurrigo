@@ -79,6 +79,13 @@ class FriendsScreen extends ConsumerWidget {
                             ? Text(
                                 selected.id == character.id
                                     ? '選択中'
+                                    : ref.watch(
+                                            characterNameForProvider(
+                                              character.id,
+                                            ),
+                                          ) ==
+                                          character.name
+                                    ? 'ー'
                                     : character.name,
                               )
                             : state.loading
