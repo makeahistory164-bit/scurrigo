@@ -99,6 +99,9 @@ class _RunHomeScreenState extends ConsumerState<RunHomeScreen> {
                       minHeight: 438 * MediaQuery.sizeOf(context).width / 390,
                       child: CharacterCage(
                         characters: ref.watch(ownedCharactersProvider),
+                        selectedCharacterId: ref
+                            .watch(selectedCharacterProvider)
+                            .id,
                         onTap:
                             _runScreenOpen ||
                                 ref.watch(characterChangesLockedProvider)

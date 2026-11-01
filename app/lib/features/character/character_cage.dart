@@ -9,9 +9,15 @@ import 'nature_art.dart';
 import 'pixel_sprite.dart';
 
 class CharacterCage extends StatefulWidget {
-  const CharacterCage({super.key, required this.characters, this.onTap});
+  const CharacterCage({
+    super.key,
+    required this.characters,
+    required this.selectedCharacterId,
+    this.onTap,
+  });
 
   final List<Character> characters;
+  final String selectedCharacterId;
   final VoidCallback? onTap;
 
   @override
@@ -37,11 +43,23 @@ class _CharacterCageState extends State<CharacterCage>
   }
 
   @override
+  void didUpdateWidget(covariant CharacterCage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.characters.length != widget.characters.length ||
+        List.generate(
+          widget.characters.length,
+          (i) => i,
+        ).any((i) => oldWidget.characters[i].id != widget.characters[i].id)) {
+      _simulation = null;
+    }
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final disabled = MediaQuery.disableAnimationsOf(context);
     if (disabled && !_disableAnimations && _simulation != null) {
-      _simulation!.faceFront();
+      _simulation!.arrangeStill();
     }
     _disableAnimations = disabled;
     _updateTicker();
@@ -93,9 +111,18 @@ class _CharacterCageState extends State<CharacterCage>
           _simulation = CageSimulation(
             count: widget.characters.length,
             random: Random(),
+            selectedIndex: widget.characters.indexWhere(
+              (c) => c.id == widget.selectedCharacterId,
+            ),
           );
         }
         final simulation = _simulation!;
+        simulation.select(
+          widget.characters.indexWhere(
+            (c) => c.id == widget.selectedCharacterId,
+          ),
+          still: _disableAnimations,
+        );
         final geometry = _CageGeometry(constraints.biggest);
         final order = List.generate(widget.characters.length, (i) => i)
           ..sort(

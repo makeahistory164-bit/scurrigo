@@ -10,6 +10,7 @@ void main() {
     bool disabled = false,
     bool enabled = true,
     VoidCallback? onTap,
+    String selectedId = 'hamster',
   }) => MaterialApp(
     theme: buildScurrigoTheme(Brightness.light),
     home: MediaQuery(
@@ -21,7 +22,8 @@ void main() {
             width: 272,
             height: 200,
             child: CharacterCage(
-              characters: List.filled(4, CharacterCatalog.hamster),
+              characters: CharacterCatalog.all,
+              selectedCharacterId: selectedId,
               onTap: onTap,
             ),
           ),
@@ -48,12 +50,25 @@ void main() {
           ),
         )
         .where(
-          (sprite) => identical(sprite.sprite, CharacterCatalog.hamster.front),
+          (sprite) => CharacterCatalog.all.any(
+            (c) => identical(sprite.sprite, c.front),
+          ),
         );
     expect(sprites.length, 4);
     for (final sprite in sprites) {
-      expect(sprite.sprite, same(CharacterCatalog.hamster.front));
+      expect(sprite.flipHorizontally, isFalse);
     }
+  });
+
+  testWidgets('動きを減らす設定でも選択変更で前後の配置が更新される', (tester) async {
+    await tester.pumpWidget(cage(disabled: true));
+    final before = positions(tester);
+    await tester.pumpWidget(cage(disabled: true, selectedId: 'guineapig'));
+    final after = positions(tester);
+    expect(after[0].dy, lessThan(before[0].dy));
+    expect(after[3].dy, greaterThan(before[3].dy));
+    await tester.pump(const Duration(seconds: 10));
+    expect(positions(tester), after);
   });
 
   testWidgets('TickerModeとバックグラウンドで停止し、復帰時に再開する', (tester) async {
