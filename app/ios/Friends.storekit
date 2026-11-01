@@ -3,7 +3,7 @@
   "nonRenewingSubscriptions": [],
   "products": [
     {
-      "displayPrice": "300",
+      "displayPrice": "400",
       "familyShareable": false,
       "internalID": "51000001",
       "localizations": [
@@ -18,7 +18,7 @@
       "type": "NonConsumable"
     },
     {
-      "displayPrice": "300",
+      "displayPrice": "400",
       "familyShareable": false,
       "internalID": "51000002",
       "localizations": [
@@ -33,7 +33,7 @@
       "type": "NonConsumable"
     },
     {
-      "displayPrice": "300",
+      "displayPrice": "400",
       "familyShareable": false,
       "internalID": "51000003",
       "localizations": [
@@ -48,7 +48,7 @@
       "type": "NonConsumable"
     },
     {
-      "displayPrice": "600",
+      "displayPrice": "800",
       "familyShareable": false,
       "internalID": "51000004",
       "localizations": [

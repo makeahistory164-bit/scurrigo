@@ -22,10 +22,10 @@
 
 | 商品 | Product ID | 価格 |
 |---|---|---|
-| リス | `<Bundle ID>.friend.squirrel` | 300円 |
-| ハリネズミ | `<Bundle ID>.friend.hedgehog` | 300円 |
-| モルモット | `<Bundle ID>.friend.guineapig` | 300円 |
-| 3匹セット | `<Bundle ID>.friend.set` | 600円 |
+| リス | `<Bundle ID>.friend.squirrel` | 400円 |
+| ハリネズミ | `<Bundle ID>.friend.hedgehog` | 400円 |
+| モルモット | `<Bundle ID>.friend.guineapig` | 400円 |
+| 3匹セット | `<Bundle ID>.friend.set` | 800円 |
 
 - ハムスターは最初から無料。
 - 表示する価格は StoreKit の `displayPrice` を使い、コードに金額を書かない。

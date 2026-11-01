@@ -38,7 +38,17 @@ class FriendsScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(20),
                 children: [
                   if (locked) const Text('RUN中はなかまを変更できません'),
-                  if (state.failed) ...[
+                  if (state.failed ||
+                      (!state.loading &&
+                          (CharacterCatalog.all.any(
+                                (character) =>
+                                    !state.owned.contains(character.id) &&
+                                    products['$productPrefix${character.id}'] ==
+                                        null,
+                              ) ||
+                              (shouldShowFriendSet(state.owned) &&
+                                  products['${productPrefix}set'] ==
+                                      null)))) ...[
                     const Text(storeFailureMessage),
                     TextButton(
                       onPressed: state.busy
@@ -73,11 +83,7 @@ class FriendsScreen extends ConsumerWidget {
                               )
                             : state.loading
                             ? const LinearProgressIndicator()
-                            : Text(
-                                products['$productPrefix${character.id}']
-                                        ?.displayPrice ??
-                                    '価格を取得できません',
-                              ),
+                            : const Text('まだ出会っていません'),
                         onTap: locked || state.busy
                             ? null
                             : () async {
@@ -110,13 +116,10 @@ class FriendsScreen extends ConsumerWidget {
                   if (shouldShowFriendSet(state.owned))
                     Card(
                       child: ListTile(
-                        title: const Text('3匹セット'),
+                        title: const Text('3匹ともお迎えする'),
                         subtitle: state.loading
                             ? const LinearProgressIndicator()
-                            : Text(
-                                products['${productPrefix}set']?.displayPrice ??
-                                    '価格を取得できません',
-                              ),
+                            : null,
                         onTap:
                             locked ||
                                 state.busy ||
@@ -209,31 +212,64 @@ class _FriendPurchaseScreenState extends ConsumerState<FriendPurchaseScreen> {
           ),
         ),
         body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(24),
+          child: Column(
             children: [
-              for (final id in widget.product.characterIds) ...[
-                Center(child: CharacterFront(characterId: id, size: 140)),
-                const SizedBox(height: 8),
-                Center(
-                  child: CharacterRunner(
-                    characterId: id,
-                    size: 88,
-                    frame: MediaQuery.disableAnimationsOf(context) ? 0 : _frame,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed:
-                    state.busy ||
-                        locked ||
-                        (widget.product.isSet &&
-                            !shouldShowFriendSet(state.owned))
-                    ? null
-                    : _purchase,
-                child: Text(
-                  state.busy ? '購入中…' : '${widget.product.displayPrice}で購入',
+              Expanded(
+                child: widget.product.isSet
+                    ? _buildSetPreview(context)
+                    : ListView(
+                        padding: const EdgeInsets.all(24),
+                        children: [
+                          for (final id in widget.product.characterIds) ...[
+                            Center(
+                              child: CharacterFront(characterId: id, size: 140),
+                            ),
+                            const SizedBox(height: 8),
+                            Center(
+                              child: CharacterRunner(
+                                characterId: id,
+                                size: 88,
+                                frame: MediaQuery.disableAnimationsOf(context)
+                                    ? 0
+                                    : _frame,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FilledButton(
+                      onPressed:
+                          state.busy ||
+                              locked ||
+                              (widget.product.isSet &&
+                                  !shouldShowFriendSet(state.owned))
+                          ? null
+                          : _purchase,
+                      child: Text(
+                        state.busy
+                            ? 'お迎えしています…'
+                            : widget.product.isSet
+                            ? '3匹ともお迎えする'
+                            : 'この子をお迎えする',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      widget.product.displayPrice,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -241,6 +277,90 @@ class _FriendPurchaseScreenState extends ConsumerState<FriendPurchaseScreen> {
         ),
       ),
     );
+  }
+
+  Widget _buildSetPreview(BuildContext context) {
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final characters = widget.product.characterIds
+        .map(CharacterCatalog.byId)
+        .toList();
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (
+                        var index = 0;
+                        index < characters.length;
+                        index++
+                      ) ...[
+                        if (index > 0) const SizedBox(width: 6),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              LayoutBuilder(
+                                builder: (context, imageConstraints) =>
+                                    Transform.translate(
+                                      offset: Offset(
+                                        0,
+                                        disableAnimations
+                                            ? 0
+                                            : -imageConstraints.maxWidth *
+                                                  0.03 *
+                                                  _setBounceHeight(index),
+                                      ),
+                                      child: CharacterFront(
+                                        characterId: characters[index].id,
+                                        size: imageConstraints.maxWidth,
+                                      ),
+                                    ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                characters[index].name,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    '3匹がいっしょに、なかまになります',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  double _setBounceHeight(int index) {
+    // 125 ms steps: repeat every 1.625 s, with a 250 ms stagger.
+    final phase = (_frame - index * 2) % 13;
+    return switch (phase) {
+      1 || 3 => 0.5,
+      2 => 1,
+      _ => 0,
+    };
   }
 
   Future<void> _purchase() async {
