@@ -231,27 +231,29 @@ class _RouteFirstCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                  if (options.showDate)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(
-                        _shareDate(details.summary.startedAt),
-                        style: TextStyle(
-                          color: muted,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.4,
-                        ),
-                      ),
+                  // ブランドは日付と同じ行に置き、バッジと重ねない。
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Row(
+                      children: [
+                        if (options.showDate)
+                          Text(
+                            _shareDate(details.summary.startedAt),
+                            style: TextStyle(
+                              color: muted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.4,
+                            ),
+                          ),
+                        const Spacer(),
+                        _Brand(foreground: foreground),
+                      ],
                     ),
+                  ),
                 ],
               ),
             ),
-          ),
-          Positioned(
-            right: 22,
-            top: 488,
-            child: _Brand(foreground: foreground),
           ),
         ],
       ),
@@ -302,7 +304,7 @@ class _MetricsFirstCard extends StatelessWidget {
           Positioned(
             left: 24,
             right: 24,
-            top: 104,
+            top: 88,
             child: Column(
               children: [
                 if (options.showName)
@@ -397,9 +399,9 @@ class _MetricsFirstCard extends StatelessWidget {
           ),
           Positioned(
             left: 40,
-            top: 318,
+            top: 326,
             width: 280,
-            height: 152,
+            height: 144,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: ColoredBox(

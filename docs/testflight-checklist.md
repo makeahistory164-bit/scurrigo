@@ -21,6 +21,7 @@
 | iPhone 専用（`TARGETED_DEVICE_FAMILY = 1`）・縦向きのみ | 完了 |
 | プライバシーマニフェスト（`ios/Runner/PrivacyInfo.xcprivacy`） | 完了（アップロード時の判定は要確認。下記 4） |
 | 写真への保存の権限文言（`NSPhotoLibraryAddUsageDescription`） | 完了 |
+| カメラの権限文言（`NSCameraUsageDescription`） | 完了 |
 | バンドルID `com.scurrigo.scurrigo` | 要確認（下記 2-1） |
 
 ---

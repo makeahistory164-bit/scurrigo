@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/share/privacy_trim.dart';
@@ -84,9 +85,14 @@ class _ShareEditorScreenState extends ConsumerState<ShareEditorScreen> {
           automaticallyImplyLeading: false,
           // 「キャンセル」が1行に収まる幅（左右の余白込み）。
           leadingWidth: 124,
-          leading: ScurrigoTextButton(
-            label: 'キャンセル',
-            onPressed: _sharing ? null : () => Navigator.of(context).pop(),
+          // 端末の文字サイズが大きくても折り返さず、縮めて収める。
+          leading: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: ScurrigoTextButton(
+              label: 'キャンセル',
+              onPressed: _sharing ? null : () => Navigator.of(context).pop(),
+            ),
           ),
           title: const Text('SHARE YOUR RUN'),
         ),
@@ -168,7 +174,7 @@ class _ShareEditorScreenState extends ConsumerState<ShareEditorScreen> {
                   if (_options.background == ShareBackground.photo) ...[
                     const SizedBox(height: 8),
                     ScurrigoPressable(
-                      onTap: _sharing ? null : _pickPhoto,
+                      onTap: _sharing ? null : _choosePhoto,
                       semanticLabel: '写真を選び直す',
                       padding: const EdgeInsets.symmetric(vertical: 11),
                       child: const Row(
@@ -365,20 +371,9 @@ class _ShareEditorScreenState extends ConsumerState<ShareEditorScreen> {
   }
 
   Future<void> _selectBackground(ShareBackground? background) async {
-    if (background == null || background == _options.background) {
-      return;
-    }
+    if (_sharing || background == null) return;
     if (background == ShareBackground.photo) {
-      if (_photoPath == null) {
-        await _pickPhoto();
-      } else {
-        _update(
-          _options.copyWith(
-            background: ShareBackground.photo,
-            layout: ShareLayout.route,
-          ),
-        );
-      }
+      await _choosePhoto();
       return;
     }
     _update(
@@ -389,9 +384,35 @@ class _ShareEditorScreenState extends ConsumerState<ShareEditorScreen> {
     );
   }
 
-  Future<void> _pickPhoto() async {
+  Future<void> _choosePhoto() async {
+    if (_sharing) return;
+    final camera = await showCupertinoModalPopup<bool>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        actions: [
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('写真を撮る'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('撮った写真から選ぶ'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('閉じる'),
+        ),
+      ),
+    );
+    if (!mounted || _sharing || camera == null) return;
+    await _pickPhoto(camera: camera);
+  }
+
+  Future<void> _pickPhoto({required bool camera}) async {
     try {
-      final path = await ref.read(shareServiceProvider).pickPhoto();
+      final service = ref.read(shareServiceProvider);
+      final path = await (camera ? service.takePhoto() : service.pickPhoto());
       if (!mounted || path == null) {
         return;
       }
@@ -402,9 +423,38 @@ class _ShareEditorScreenState extends ConsumerState<ShareEditorScreen> {
           layout: ShareLayout.route,
         );
       });
+    } on PlatformException catch (error) {
+      if (mounted) {
+        if (error.code == 'camera_denied') {
+          final open = await showScurrigoAlert<bool>(
+            context: context,
+            title: 'カメラを使えません',
+            message: '「設定」アプリで SCURRIGO のカメラへのアクセスを許可してください。',
+            actions: const [
+              ScurrigoAlertAction(label: '閉じる', value: false),
+              ScurrigoAlertAction(label: '設定を開く', value: true),
+            ],
+          );
+          if (open == true && mounted) {
+            try {
+              await ref.read(shareServiceProvider).openSettings();
+            } on PlatformException catch (error) {
+              if (mounted) await _showPhotoError(error.code);
+            }
+          }
+        } else if (error.code == 'camera_unavailable') {
+          await showScurrigoAlert<void>(
+            context: context,
+            title: 'この端末ではカメラを使えません',
+            actions: const [ScurrigoAlertAction(label: '閉じる', value: null)],
+          );
+        } else {
+          await _showPhotoError('${error.code} ${error.message ?? ''}'.trim());
+        }
+      }
     } on Object {
       if (mounted) {
-        await _showError('写真を読み込めませんでした');
+        await _showPhotoError(null);
       }
     }
   }
@@ -456,6 +506,17 @@ class _ShareEditorScreenState extends ConsumerState<ShareEditorScreen> {
 
   void _update(ShareOptions value) {
     setState(() => _options = value);
+  }
+
+  Future<void> _showPhotoError(String? detail) {
+    return showScurrigoAlert<void>(
+      context: context,
+      title: '写真を読み込めませんでした',
+      message:
+          '通信できる場所でもう一度試すか、別の写真を選んでください。'
+          '${detail == null ? '' : '\n（$detail）'}',
+      actions: const [ScurrigoAlertAction(label: 'OK', value: null)],
+    );
   }
 
   Future<void> _showError(String message) {
