@@ -230,6 +230,8 @@ class _RunSummaryScreenState extends ConsumerState<RunSummaryScreen> {
       badges = await ref
           .read(runRepositoryProvider)
           .updateRunWeather(runId: widget.details.summary.id, weather: weather);
+      // 記録の詳細画面がキャッシュした古い天気を表示しないようにする。
+      ref.invalidate(runDetailsProvider(widget.details.summary.id));
     } on Object {
       badges = _badges;
     }
