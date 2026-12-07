@@ -15,6 +15,8 @@ class Runs extends Table {
       real().named('avg_pace_s_per_km').nullable()();
   TextColumn get weather => text().nullable()();
   TextColumn get thumbnailPath => text().named('thumbnail_path').nullable()();
+  TextColumn get characterId =>
+      text().named('character_id').withDefault(const Constant('hamster'))();
   TextColumn get status =>
       text().withDefault(const Constant(RunStatusValues.incomplete))();
 
@@ -97,6 +99,10 @@ class Settings extends Table {
   IntColumn get replayPlayCount =>
       integer().named('replay_play_count').withDefault(const Constant(0))();
 
+  TextColumn get selectedCharacterId => text()
+      .named('selected_character_id')
+      .withDefault(const Constant('hamster'))();
+
   /// 初回に利用者がつけた、走るキャラクターの名前。未設定なら null。
   TextColumn get characterName => text().named('character_name').nullable()();
 
@@ -107,4 +113,12 @@ class Settings extends Table {
 class RunStatusValues {
   static const String incomplete = 'incomplete';
   static const String completed = 'completed';
+}
+
+@DataClassName('CharacterNameEntry')
+class CharacterNames extends Table {
+  TextColumn get characterId => text().named('character_id')();
+  TextColumn get name => text()();
+  @override
+  Set<Column<Object>> get primaryKey => {characterId};
 }

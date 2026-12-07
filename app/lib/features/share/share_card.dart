@@ -1,6 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../character/character.dart';
 
 import '../../core/format/duration_format.dart';
 import '../../core/format/pace_format.dart';
@@ -55,16 +58,23 @@ class ShareCard extends StatelessWidget {
           );
 
     // 共有画像は端末のテーマ・文字サイズに左右されない。
-    return Theme(
-      data: buildScurrigoTheme(Brightness.light),
-      child: MediaQuery(
-        data: const MediaQueryData(
-          size: size,
-          devicePixelRatio: 1,
-          textScaler: TextScaler.noScaling,
-          platformBrightness: Brightness.light,
+    return ProviderScope(
+      overrides: [
+        selectedCharacterProvider.overrideWithValue(
+          CharacterCatalog.byId(details.summary.characterId),
         ),
-        child: SizedBox.fromSize(size: size, child: child),
+      ],
+      child: Theme(
+        data: buildScurrigoTheme(Brightness.light),
+        child: MediaQuery(
+          data: const MediaQueryData(
+            size: size,
+            devicePixelRatio: 1,
+            textScaler: TextScaler.noScaling,
+            platformBrightness: Brightness.light,
+          ),
+          child: SizedBox.fromSize(size: size, child: child),
+        ),
       ),
     );
   }
@@ -221,27 +231,29 @@ class _RouteFirstCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                  if (options.showDate)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(
-                        _shareDate(details.summary.startedAt),
-                        style: TextStyle(
-                          color: muted,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.4,
-                        ),
-                      ),
+                  // ブランドは日付と同じ行に置き、バッジと重ねない。
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Row(
+                      children: [
+                        if (options.showDate)
+                          Text(
+                            _shareDate(details.summary.startedAt),
+                            style: TextStyle(
+                              color: muted,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.4,
+                            ),
+                          ),
+                        const Spacer(),
+                        _Brand(foreground: foreground),
+                      ],
                     ),
+                  ),
                 ],
               ),
             ),
-          ),
-          Positioned(
-            right: 22,
-            top: 488,
-            child: _Brand(foreground: foreground),
           ),
         ],
       ),
@@ -292,7 +304,7 @@ class _MetricsFirstCard extends StatelessWidget {
           Positioned(
             left: 24,
             right: 24,
-            top: 104,
+            top: 88,
             child: Column(
               children: [
                 if (options.showName)
@@ -387,9 +399,9 @@ class _MetricsFirstCard extends StatelessWidget {
           ),
           Positioned(
             left: 40,
-            top: 318,
+            top: 326,
             width: 280,
-            height: 152,
+            height: 144,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: ColoredBox(

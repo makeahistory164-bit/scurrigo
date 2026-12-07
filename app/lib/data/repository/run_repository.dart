@@ -78,7 +78,11 @@ class RunRepository {
   final DateTime Function() _now;
   final math.Random _random = math.Random.secure();
 
-  Future<String> createRun({DateTime? startedAt, String? id}) async {
+  Future<String> createRun({
+    DateTime? startedAt,
+    String? id,
+    String characterId = 'hamster',
+  }) async {
     final runId = id ?? _createRunId();
     final start = (startedAt ?? DateTime.now()).toUtc();
 
@@ -87,6 +91,7 @@ class RunRepository {
         .insert(
           RunsCompanion.insert(
             id: runId,
+            characterId: Value(characterId),
             startedAt: start.millisecondsSinceEpoch,
           ),
         );
@@ -448,6 +453,7 @@ class RunRepository {
   static RunSummary _summaryFromRow(Run row) {
     return RunSummary(
       id: row.id,
+      characterId: row.characterId,
       startedAt: DateTime.fromMillisecondsSinceEpoch(
         row.startedAt,
         isUtc: true,
@@ -532,6 +538,7 @@ class RunSummary {
     required this.weather,
     required this.thumbnailPath,
     required this.status,
+    this.characterId = 'hamster',
   });
 
   final String id;
@@ -543,6 +550,7 @@ class RunSummary {
   final String? weather;
   final String? thumbnailPath;
   final String status;
+  final String characterId;
 
   bool get isShortRun =>
       distanceMeters <= 0 || duration < const Duration(seconds: 30);

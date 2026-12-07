@@ -1,15 +1,19 @@
+import AVFoundation
 import Flutter
 import PhotosUI
 import UIKit
+import UniformTypeIdentifiers
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate,
-  PHPickerViewControllerDelegate
+  PHPickerViewControllerDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate,
+  UIAdaptivePresentationControllerDelegate
 {
   private var applicationDirectoryChannel: FlutterMethodChannel?
   private var appInfoChannel: FlutterMethodChannel?
   private var shareChannel: FlutterMethodChannel?
   private var photoPickerResult: FlutterResult?
+  private weak var activePhotoPicker: UIViewController?
 
   override func application(
     _ application: UIApplication,
@@ -74,6 +78,14 @@ import UIKit
       switch call.method {
       case "pickPhoto":
         self.presentPhotoPicker(result: result)
+      case "takePhoto":
+        self.takePhoto(result: result)
+      case "openSettings":
+        guard let url = URL(string: UIApplication.openSettingsURLString) else {
+          result(false)
+          return
+        }
+        UIApplication.shared.open(url) { opened in result(opened) }
       case "shareImage":
         guard
           let arguments = call.arguments as? [String: Any],
@@ -95,7 +107,8 @@ import UIKit
   }
 
   private func presentPhotoPicker(result: @escaping FlutterResult) {
-    guard photoPickerResult == nil, let presenter = topViewController() else {
+    guard let presenter = topViewController(), !(presenter is PHPickerViewController),
+      !(presenter is UIImagePickerController) else {
       result(FlutterError(
         code: "photo_picker_unavailable",
         message: "Photo picker cannot be presented",
@@ -103,6 +116,8 @@ import UIKit
       ))
       return
     }
+    // 完了通知なしで閉じたピッカーの呼び出しが残っていても、次の選択を止めない。
+    finishPhotoPicker(nil)
 
     var configuration = PHPickerConfiguration(photoLibrary: .shared())
     configuration.filter = .images
@@ -110,62 +125,161 @@ import UIKit
     let picker = PHPickerViewController(configuration: configuration)
     picker.delegate = self
     photoPickerResult = result
+    activePhotoPicker = picker
     presenter.present(picker, animated: true)
+    picker.presentationController?.delegate = self
   }
 
   func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
     picker.dismiss(animated: true)
-    guard let callback = photoPickerResult else { return }
+    guard activePhotoPicker === picker, let callback = photoPickerResult else { return }
     photoPickerResult = nil
+    activePhotoPicker = nil
 
     guard let provider = results.first?.itemProvider else {
       callback(nil)
       return
     }
-    guard provider.canLoadObject(ofClass: UIImage.self) else {
-      callback(FlutterError(
-        code: "photo_unavailable",
-        message: "The selected photo cannot be loaded",
-        details: nil
-      ))
-      return
-    }
 
-    provider.loadObject(ofClass: UIImage.self) { [weak self] object, error in
+    Self.loadImage(from: provider) { image, error in
       DispatchQueue.main.async {
-        guard self != nil else {
-          callback(FlutterError(
-            code: "photo_unavailable",
-            message: "Photo service is unavailable",
-            details: nil
-          ))
-          return
-        }
-        guard error == nil, let image = object as? UIImage else {
+        guard let image else {
+          let detail = error.map { error -> String in
+            let nsError = error as NSError
+            return "\(nsError.domain) \(nsError.code)"
+          }
           callback(FlutterError(
             code: "photo_load_failed",
-            message: error?.localizedDescription ?? "The selected photo cannot be loaded",
+            message: detail ?? "The selected photo cannot be loaded",
             details: nil
           ))
           return
         }
 
-        do {
-          let rewritten = Self.resizedImage(image, maximumDimension: 2160)
-          guard let data = rewritten.jpegData(compressionQuality: 0.9) else {
-            throw ShareError.imageEncodingFailed
+        Self.writePhoto(image, result: callback)
+      }
+    }
+  }
+
+  private static func writePhoto(_ image: UIImage, result: FlutterResult) {
+    do {
+      let rewritten = Self.resizedImage(image, maximumDimension: 2160)
+      guard let data = rewritten.jpegData(compressionQuality: 0.9) else {
+        throw ShareError.imageEncodingFailed
+      }
+      let url = FileManager.default.temporaryDirectory
+        .appendingPathComponent("scurrigo-photo-\(UUID().uuidString).jpg")
+      try data.write(to: url, options: .atomic)
+      result(url.path)
+    } catch {
+      result(FlutterError(
+        code: "photo_write_failed",
+        message: error.localizedDescription,
+        details: nil
+      ))
+    }
+  }
+
+  private func finishPhotoPicker(_ value: Any?) {
+    let callback = photoPickerResult
+    photoPickerResult = nil
+    activePhotoPicker = nil
+    callback?(value)
+  }
+
+  func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+    if activePhotoPicker === presentationController.presentedViewController {
+      finishPhotoPicker(nil)
+    }
+  }
+
+  private func takePhoto(result: @escaping FlutterResult) {
+    guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
+      result(FlutterError(code: "camera_unavailable", message: "Camera is unavailable", details: nil))
+      return
+    }
+    switch AVCaptureDevice.authorizationStatus(for: .video) {
+    case .authorized:
+      presentCamera(result: result)
+    case .notDetermined:
+      AVCaptureDevice.requestAccess(for: .video) { granted in
+        DispatchQueue.main.async {
+          if granted {
+            self.presentCamera(result: result)
+          } else {
+            result(FlutterError(code: "camera_denied", message: "Camera access denied", details: nil))
           }
-          let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("scurrigo-photo-\(UUID().uuidString).jpg")
-          try data.write(to: url, options: .atomic)
-          callback(url.path)
-        } catch {
-          callback(FlutterError(
-            code: "photo_write_failed",
-            message: error.localizedDescription,
-            details: nil
-          ))
         }
+      }
+    default:
+      result(FlutterError(code: "camera_denied", message: "Camera access denied", details: nil))
+    }
+  }
+
+  private func presentCamera(result: @escaping FlutterResult) {
+    guard let presenter = topViewController(),
+      !(presenter is PHPickerViewController), !(presenter is UIImagePickerController) else {
+      result(FlutterError(code: "photo_picker_unavailable", message: "Camera cannot be presented", details: nil))
+      return
+    }
+    finishPhotoPicker(nil)
+    let picker = UIImagePickerController()
+    picker.sourceType = .camera
+    picker.cameraCaptureMode = .photo
+    picker.delegate = self
+    photoPickerResult = result
+    activePhotoPicker = picker
+    presenter.present(picker, animated: true)
+    picker.presentationController?.delegate = self
+  }
+
+  func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+    picker.dismiss(animated: true)
+    if activePhotoPicker === picker { finishPhotoPicker(nil) }
+  }
+
+  func imagePickerController(
+    _ picker: UIImagePickerController,
+    didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
+  ) {
+    picker.dismiss(animated: true)
+    guard activePhotoPicker === picker, let callback = photoPickerResult else { return }
+    photoPickerResult = nil
+    activePhotoPicker = nil
+    guard let image = info[.originalImage] as? UIImage else {
+      callback(FlutterError(code: "photo_load_failed", message: "Captured photo cannot be loaded", details: nil))
+      return
+    }
+    Self.writePhoto(image, result: callback)
+  }
+
+  /// UIImage として読めない写真もあるので、元データからの読み込みでも試す。
+  private static func loadImage(
+    from provider: NSItemProvider,
+    completion: @escaping (UIImage?, Error?) -> Void
+  ) {
+    let loadFromData = { (previousError: Error?) in
+      let identifier = provider.registeredTypeIdentifiers.first {
+        UTType($0)?.conforms(to: .image) == true
+      }
+      guard let identifier else {
+        completion(nil, previousError)
+        return
+      }
+      provider.loadDataRepresentation(forTypeIdentifier: identifier) { data, error in
+        completion(data.flatMap(UIImage.init(data:)), error ?? previousError)
+      }
+    }
+
+    guard provider.canLoadObject(ofClass: UIImage.self) else {
+      loadFromData(nil)
+      return
+    }
+    provider.loadObject(ofClass: UIImage.self) { object, error in
+      if let image = object as? UIImage {
+        completion(image, nil)
+      } else {
+        loadFromData(error)
       }
     }
   }

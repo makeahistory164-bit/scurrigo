@@ -66,7 +66,7 @@ void main() {
 
   group('CharacterCatalog', () {
     test('未知のIDとnullはハムスターに落ちる', () {
-      expect(CharacterCatalog.byId('hedgehog').id, 'hamster');
+      expect(CharacterCatalog.byId('unknown').id, 'hamster');
       expect(CharacterCatalog.byId(null).id, 'hamster');
       expect(CharacterCatalog.byId('hamster').id, 'hamster');
     });

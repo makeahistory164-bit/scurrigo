@@ -26,13 +26,31 @@ class SettingsRepository {
   Stream<AppSettings> watchSettings() {
     final query = _database.select(_database.settings)
       ..where((row) => row.id.equals(1));
-    return query.watch().map((rows) {
-      return _settingsFromRow(rows.isEmpty ? null : rows.single);
-    });
+    return query
+        .join([
+          leftOuterJoin(
+            _database.characterNames,
+            _database.characterNames.characterId.equals('hamster'),
+          ),
+        ])
+        .watch()
+        .map((rows) {
+          final row = rows.isEmpty ? null : rows.first;
+          return _settingsFromRow(
+            row?.readTableOrNull(_database.settings),
+            row?.readTableOrNull(_database.characterNames)?.name,
+          );
+        });
   }
 
   Future<AppSettings> getSettings() async {
-    return _settingsFromRow(await _readSettingsRow());
+    return _settingsFromRow(
+      await _readSettingsRow(),
+      (await (_database.select(_database.characterNames)
+                ..where((row) => row.characterId.equals('hamster')))
+              .getSingleOrNull())
+          ?.name,
+    );
   }
 
   Future<bool> shouldShowOnboarding() async {
@@ -53,14 +71,38 @@ class SettingsRepository {
   }
 
   /// 走るキャラクターの名前を保存する。前後の空白は落とし、空なら未設定に戻す。
-  Future<void> setCharacterName(String name) async {
+  Future<void> setCharacterName(
+    String name, {
+    String characterId = 'hamster',
+  }) async {
     final trimmed = name.trim();
     await _ensureSettingsRow();
-    await (_database.update(
-      _database.settings,
-    )..where((row) => row.id.equals(1))).write(
-      SettingsCompanion(characterName: Value(trimmed.isEmpty ? null : trimmed)),
-    );
+    if (trimmed.isEmpty) {
+      await (_database.delete(
+        _database.characterNames,
+      )..where((row) => row.characterId.equals(characterId))).go();
+    } else {
+      await _database
+          .into(_database.characterNames)
+          .insertOnConflictUpdate(
+            CharacterNamesCompanion.insert(
+              characterId: characterId,
+              name: trimmed,
+            ),
+          );
+    }
+  }
+
+  Stream<Map<String, String>> watchCharacterNames() => _database
+      .select(_database.characterNames)
+      .watch()
+      .map((rows) => {for (final row in rows) row.characterId: row.name});
+
+  Future<void> selectCharacter(String characterId) async {
+    await _ensureSettingsRow();
+    await (_database.update(_database.settings)
+          ..where((row) => row.id.equals(1)))
+        .write(SettingsCompanion(selectedCharacterId: Value(characterId)));
   }
 
   Future<int> incrementReplayPlayCount() async {
@@ -96,7 +138,7 @@ class SettingsRepository {
         );
   }
 
-  static AppSettings _settingsFromRow(Setting? row) {
+  static AppSettings _settingsFromRow(Setting? row, String? hamsterName) {
     return AppSettings(
       onboardingCompletedAt: row?.onboardingCompletedAt == null
           ? null
@@ -105,7 +147,8 @@ class SettingsRepository {
               isUtc: true,
             ).toLocal(),
       replayPlayCount: row?.replayPlayCount ?? 0,
-      characterName: row?.characterName,
+      characterName: hamsterName,
+      selectedCharacterId: row?.selectedCharacterId ?? 'hamster',
     );
   }
 }
@@ -115,6 +158,7 @@ class AppSettings {
     required this.onboardingCompletedAt,
     required this.replayPlayCount,
     this.characterName,
+    this.selectedCharacterId = 'hamster',
   });
 
   final DateTime? onboardingCompletedAt;
@@ -122,4 +166,5 @@ class AppSettings {
 
   /// 利用者がつけたキャラクターの名前。未設定なら null。
   final String? characterName;
+  final String selectedCharacterId;
 }

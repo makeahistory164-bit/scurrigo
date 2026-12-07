@@ -96,6 +96,18 @@ class $RunsTable extends Runs with TableInfo<$RunsTable, Run> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _characterIdMeta = const VerificationMeta(
+    'characterId',
+  );
+  @override
+  late final GeneratedColumn<String> characterId = GeneratedColumn<String>(
+    'character_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('hamster'),
+  );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -116,6 +128,7 @@ class $RunsTable extends Runs with TableInfo<$RunsTable, Run> {
     avgPaceSPerKm,
     weather,
     thumbnailPath,
+    characterId,
     status,
   ];
   @override
@@ -185,6 +198,15 @@ class $RunsTable extends Runs with TableInfo<$RunsTable, Run> {
         ),
       );
     }
+    if (data.containsKey('character_id')) {
+      context.handle(
+        _characterIdMeta,
+        characterId.isAcceptableOrUnknown(
+          data['character_id']!,
+          _characterIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('status')) {
       context.handle(
         _statusMeta,
@@ -232,6 +254,10 @@ class $RunsTable extends Runs with TableInfo<$RunsTable, Run> {
         DriftSqlType.string,
         data['${effectivePrefix}thumbnail_path'],
       ),
+      characterId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}character_id'],
+      )!,
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -254,6 +280,7 @@ class Run extends DataClass implements Insertable<Run> {
   final double? avgPaceSPerKm;
   final String? weather;
   final String? thumbnailPath;
+  final String characterId;
   final String status;
   const Run({
     required this.id,
@@ -264,6 +291,7 @@ class Run extends DataClass implements Insertable<Run> {
     this.avgPaceSPerKm,
     this.weather,
     this.thumbnailPath,
+    required this.characterId,
     required this.status,
   });
   @override
@@ -285,6 +313,7 @@ class Run extends DataClass implements Insertable<Run> {
     if (!nullToAbsent || thumbnailPath != null) {
       map['thumbnail_path'] = Variable<String>(thumbnailPath);
     }
+    map['character_id'] = Variable<String>(characterId);
     map['status'] = Variable<String>(status);
     return map;
   }
@@ -307,6 +336,7 @@ class Run extends DataClass implements Insertable<Run> {
       thumbnailPath: thumbnailPath == null && nullToAbsent
           ? const Value.absent()
           : Value(thumbnailPath),
+      characterId: Value(characterId),
       status: Value(status),
     );
   }
@@ -325,6 +355,7 @@ class Run extends DataClass implements Insertable<Run> {
       avgPaceSPerKm: serializer.fromJson<double?>(json['avgPaceSPerKm']),
       weather: serializer.fromJson<String?>(json['weather']),
       thumbnailPath: serializer.fromJson<String?>(json['thumbnailPath']),
+      characterId: serializer.fromJson<String>(json['characterId']),
       status: serializer.fromJson<String>(json['status']),
     );
   }
@@ -340,6 +371,7 @@ class Run extends DataClass implements Insertable<Run> {
       'avgPaceSPerKm': serializer.toJson<double?>(avgPaceSPerKm),
       'weather': serializer.toJson<String?>(weather),
       'thumbnailPath': serializer.toJson<String?>(thumbnailPath),
+      'characterId': serializer.toJson<String>(characterId),
       'status': serializer.toJson<String>(status),
     };
   }
@@ -353,6 +385,7 @@ class Run extends DataClass implements Insertable<Run> {
     Value<double?> avgPaceSPerKm = const Value.absent(),
     Value<String?> weather = const Value.absent(),
     Value<String?> thumbnailPath = const Value.absent(),
+    String? characterId,
     String? status,
   }) => Run(
     id: id ?? this.id,
@@ -367,6 +400,7 @@ class Run extends DataClass implements Insertable<Run> {
     thumbnailPath: thumbnailPath.present
         ? thumbnailPath.value
         : this.thumbnailPath,
+    characterId: characterId ?? this.characterId,
     status: status ?? this.status,
   );
   Run copyWithCompanion(RunsCompanion data) {
@@ -387,6 +421,9 @@ class Run extends DataClass implements Insertable<Run> {
       thumbnailPath: data.thumbnailPath.present
           ? data.thumbnailPath.value
           : this.thumbnailPath,
+      characterId: data.characterId.present
+          ? data.characterId.value
+          : this.characterId,
       status: data.status.present ? data.status.value : this.status,
     );
   }
@@ -402,6 +439,7 @@ class Run extends DataClass implements Insertable<Run> {
           ..write('avgPaceSPerKm: $avgPaceSPerKm, ')
           ..write('weather: $weather, ')
           ..write('thumbnailPath: $thumbnailPath, ')
+          ..write('characterId: $characterId, ')
           ..write('status: $status')
           ..write(')'))
         .toString();
@@ -417,6 +455,7 @@ class Run extends DataClass implements Insertable<Run> {
     avgPaceSPerKm,
     weather,
     thumbnailPath,
+    characterId,
     status,
   );
   @override
@@ -431,6 +470,7 @@ class Run extends DataClass implements Insertable<Run> {
           other.avgPaceSPerKm == this.avgPaceSPerKm &&
           other.weather == this.weather &&
           other.thumbnailPath == this.thumbnailPath &&
+          other.characterId == this.characterId &&
           other.status == this.status);
 }
 
@@ -443,6 +483,7 @@ class RunsCompanion extends UpdateCompanion<Run> {
   final Value<double?> avgPaceSPerKm;
   final Value<String?> weather;
   final Value<String?> thumbnailPath;
+  final Value<String> characterId;
   final Value<String> status;
   final Value<int> rowid;
   const RunsCompanion({
@@ -454,6 +495,7 @@ class RunsCompanion extends UpdateCompanion<Run> {
     this.avgPaceSPerKm = const Value.absent(),
     this.weather = const Value.absent(),
     this.thumbnailPath = const Value.absent(),
+    this.characterId = const Value.absent(),
     this.status = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -466,6 +508,7 @@ class RunsCompanion extends UpdateCompanion<Run> {
     this.avgPaceSPerKm = const Value.absent(),
     this.weather = const Value.absent(),
     this.thumbnailPath = const Value.absent(),
+    this.characterId = const Value.absent(),
     this.status = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -479,6 +522,7 @@ class RunsCompanion extends UpdateCompanion<Run> {
     Expression<double>? avgPaceSPerKm,
     Expression<String>? weather,
     Expression<String>? thumbnailPath,
+    Expression<String>? characterId,
     Expression<String>? status,
     Expression<int>? rowid,
   }) {
@@ -491,6 +535,7 @@ class RunsCompanion extends UpdateCompanion<Run> {
       if (avgPaceSPerKm != null) 'avg_pace_s_per_km': avgPaceSPerKm,
       if (weather != null) 'weather': weather,
       if (thumbnailPath != null) 'thumbnail_path': thumbnailPath,
+      if (characterId != null) 'character_id': characterId,
       if (status != null) 'status': status,
       if (rowid != null) 'rowid': rowid,
     });
@@ -505,6 +550,7 @@ class RunsCompanion extends UpdateCompanion<Run> {
     Value<double?>? avgPaceSPerKm,
     Value<String?>? weather,
     Value<String?>? thumbnailPath,
+    Value<String>? characterId,
     Value<String>? status,
     Value<int>? rowid,
   }) {
@@ -517,6 +563,7 @@ class RunsCompanion extends UpdateCompanion<Run> {
       avgPaceSPerKm: avgPaceSPerKm ?? this.avgPaceSPerKm,
       weather: weather ?? this.weather,
       thumbnailPath: thumbnailPath ?? this.thumbnailPath,
+      characterId: characterId ?? this.characterId,
       status: status ?? this.status,
       rowid: rowid ?? this.rowid,
     );
@@ -549,6 +596,9 @@ class RunsCompanion extends UpdateCompanion<Run> {
     if (thumbnailPath.present) {
       map['thumbnail_path'] = Variable<String>(thumbnailPath.value);
     }
+    if (characterId.present) {
+      map['character_id'] = Variable<String>(characterId.value);
+    }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
@@ -569,6 +619,7 @@ class RunsCompanion extends UpdateCompanion<Run> {
           ..write('avgPaceSPerKm: $avgPaceSPerKm, ')
           ..write('weather: $weather, ')
           ..write('thumbnailPath: $thumbnailPath, ')
+          ..write('characterId: $characterId, ')
           ..write('status: $status, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -2099,6 +2150,18 @@ class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _selectedCharacterIdMeta =
+      const VerificationMeta('selectedCharacterId');
+  @override
+  late final GeneratedColumn<String> selectedCharacterId =
+      GeneratedColumn<String>(
+        'selected_character_id',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('hamster'),
+      );
   static const VerificationMeta _characterNameMeta = const VerificationMeta(
     'characterName',
   );
@@ -2115,6 +2178,7 @@ class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
     id,
     onboardingCompletedAt,
     replayPlayCount,
+    selectedCharacterId,
     characterName,
   ];
   @override
@@ -2150,6 +2214,15 @@ class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
         ),
       );
     }
+    if (data.containsKey('selected_character_id')) {
+      context.handle(
+        _selectedCharacterIdMeta,
+        selectedCharacterId.isAcceptableOrUnknown(
+          data['selected_character_id']!,
+          _selectedCharacterIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('character_name')) {
       context.handle(
         _characterNameMeta,
@@ -2180,6 +2253,10 @@ class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
         DriftSqlType.int,
         data['${effectivePrefix}replay_play_count'],
       )!,
+      selectedCharacterId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}selected_character_id'],
+      )!,
       characterName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}character_name'],
@@ -2197,6 +2274,7 @@ class Setting extends DataClass implements Insertable<Setting> {
   final int id;
   final int? onboardingCompletedAt;
   final int replayPlayCount;
+  final String selectedCharacterId;
 
   /// 初回に利用者がつけた、走るキャラクターの名前。未設定なら null。
   final String? characterName;
@@ -2204,6 +2282,7 @@ class Setting extends DataClass implements Insertable<Setting> {
     required this.id,
     this.onboardingCompletedAt,
     required this.replayPlayCount,
+    required this.selectedCharacterId,
     this.characterName,
   });
   @override
@@ -2214,6 +2293,7 @@ class Setting extends DataClass implements Insertable<Setting> {
       map['onboarding_completed_at'] = Variable<int>(onboardingCompletedAt);
     }
     map['replay_play_count'] = Variable<int>(replayPlayCount);
+    map['selected_character_id'] = Variable<String>(selectedCharacterId);
     if (!nullToAbsent || characterName != null) {
       map['character_name'] = Variable<String>(characterName);
     }
@@ -2227,6 +2307,7 @@ class Setting extends DataClass implements Insertable<Setting> {
           ? const Value.absent()
           : Value(onboardingCompletedAt),
       replayPlayCount: Value(replayPlayCount),
+      selectedCharacterId: Value(selectedCharacterId),
       characterName: characterName == null && nullToAbsent
           ? const Value.absent()
           : Value(characterName),
@@ -2244,6 +2325,9 @@ class Setting extends DataClass implements Insertable<Setting> {
         json['onboardingCompletedAt'],
       ),
       replayPlayCount: serializer.fromJson<int>(json['replayPlayCount']),
+      selectedCharacterId: serializer.fromJson<String>(
+        json['selectedCharacterId'],
+      ),
       characterName: serializer.fromJson<String?>(json['characterName']),
     );
   }
@@ -2254,6 +2338,7 @@ class Setting extends DataClass implements Insertable<Setting> {
       'id': serializer.toJson<int>(id),
       'onboardingCompletedAt': serializer.toJson<int?>(onboardingCompletedAt),
       'replayPlayCount': serializer.toJson<int>(replayPlayCount),
+      'selectedCharacterId': serializer.toJson<String>(selectedCharacterId),
       'characterName': serializer.toJson<String?>(characterName),
     };
   }
@@ -2262,6 +2347,7 @@ class Setting extends DataClass implements Insertable<Setting> {
     int? id,
     Value<int?> onboardingCompletedAt = const Value.absent(),
     int? replayPlayCount,
+    String? selectedCharacterId,
     Value<String?> characterName = const Value.absent(),
   }) => Setting(
     id: id ?? this.id,
@@ -2269,6 +2355,7 @@ class Setting extends DataClass implements Insertable<Setting> {
         ? onboardingCompletedAt.value
         : this.onboardingCompletedAt,
     replayPlayCount: replayPlayCount ?? this.replayPlayCount,
+    selectedCharacterId: selectedCharacterId ?? this.selectedCharacterId,
     characterName: characterName.present
         ? characterName.value
         : this.characterName,
@@ -2282,6 +2369,9 @@ class Setting extends DataClass implements Insertable<Setting> {
       replayPlayCount: data.replayPlayCount.present
           ? data.replayPlayCount.value
           : this.replayPlayCount,
+      selectedCharacterId: data.selectedCharacterId.present
+          ? data.selectedCharacterId.value
+          : this.selectedCharacterId,
       characterName: data.characterName.present
           ? data.characterName.value
           : this.characterName,
@@ -2294,14 +2384,20 @@ class Setting extends DataClass implements Insertable<Setting> {
           ..write('id: $id, ')
           ..write('onboardingCompletedAt: $onboardingCompletedAt, ')
           ..write('replayPlayCount: $replayPlayCount, ')
+          ..write('selectedCharacterId: $selectedCharacterId, ')
           ..write('characterName: $characterName')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, onboardingCompletedAt, replayPlayCount, characterName);
+  int get hashCode => Object.hash(
+    id,
+    onboardingCompletedAt,
+    replayPlayCount,
+    selectedCharacterId,
+    characterName,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2309,6 +2405,7 @@ class Setting extends DataClass implements Insertable<Setting> {
           other.id == this.id &&
           other.onboardingCompletedAt == this.onboardingCompletedAt &&
           other.replayPlayCount == this.replayPlayCount &&
+          other.selectedCharacterId == this.selectedCharacterId &&
           other.characterName == this.characterName);
 }
 
@@ -2316,23 +2413,27 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
   final Value<int> id;
   final Value<int?> onboardingCompletedAt;
   final Value<int> replayPlayCount;
+  final Value<String> selectedCharacterId;
   final Value<String?> characterName;
   const SettingsCompanion({
     this.id = const Value.absent(),
     this.onboardingCompletedAt = const Value.absent(),
     this.replayPlayCount = const Value.absent(),
+    this.selectedCharacterId = const Value.absent(),
     this.characterName = const Value.absent(),
   });
   SettingsCompanion.insert({
     this.id = const Value.absent(),
     this.onboardingCompletedAt = const Value.absent(),
     this.replayPlayCount = const Value.absent(),
+    this.selectedCharacterId = const Value.absent(),
     this.characterName = const Value.absent(),
   });
   static Insertable<Setting> custom({
     Expression<int>? id,
     Expression<int>? onboardingCompletedAt,
     Expression<int>? replayPlayCount,
+    Expression<String>? selectedCharacterId,
     Expression<String>? characterName,
   }) {
     return RawValuesInsertable({
@@ -2340,6 +2441,8 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
       if (onboardingCompletedAt != null)
         'onboarding_completed_at': onboardingCompletedAt,
       if (replayPlayCount != null) 'replay_play_count': replayPlayCount,
+      if (selectedCharacterId != null)
+        'selected_character_id': selectedCharacterId,
       if (characterName != null) 'character_name': characterName,
     });
   }
@@ -2348,6 +2451,7 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
     Value<int>? id,
     Value<int?>? onboardingCompletedAt,
     Value<int>? replayPlayCount,
+    Value<String>? selectedCharacterId,
     Value<String?>? characterName,
   }) {
     return SettingsCompanion(
@@ -2355,6 +2459,7 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
       onboardingCompletedAt:
           onboardingCompletedAt ?? this.onboardingCompletedAt,
       replayPlayCount: replayPlayCount ?? this.replayPlayCount,
+      selectedCharacterId: selectedCharacterId ?? this.selectedCharacterId,
       characterName: characterName ?? this.characterName,
     );
   }
@@ -2373,6 +2478,11 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
     if (replayPlayCount.present) {
       map['replay_play_count'] = Variable<int>(replayPlayCount.value);
     }
+    if (selectedCharacterId.present) {
+      map['selected_character_id'] = Variable<String>(
+        selectedCharacterId.value,
+      );
+    }
     if (characterName.present) {
       map['character_name'] = Variable<String>(characterName.value);
     }
@@ -2385,7 +2495,230 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
           ..write('id: $id, ')
           ..write('onboardingCompletedAt: $onboardingCompletedAt, ')
           ..write('replayPlayCount: $replayPlayCount, ')
+          ..write('selectedCharacterId: $selectedCharacterId, ')
           ..write('characterName: $characterName')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CharacterNamesTable extends CharacterNames
+    with TableInfo<$CharacterNamesTable, CharacterNameEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CharacterNamesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _characterIdMeta = const VerificationMeta(
+    'characterId',
+  );
+  @override
+  late final GeneratedColumn<String> characterId = GeneratedColumn<String>(
+    'character_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [characterId, name];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'character_names';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CharacterNameEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('character_id')) {
+      context.handle(
+        _characterIdMeta,
+        characterId.isAcceptableOrUnknown(
+          data['character_id']!,
+          _characterIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_characterIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {characterId};
+  @override
+  CharacterNameEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CharacterNameEntry(
+      characterId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}character_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+    );
+  }
+
+  @override
+  $CharacterNamesTable createAlias(String alias) {
+    return $CharacterNamesTable(attachedDatabase, alias);
+  }
+}
+
+class CharacterNameEntry extends DataClass
+    implements Insertable<CharacterNameEntry> {
+  final String characterId;
+  final String name;
+  const CharacterNameEntry({required this.characterId, required this.name});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['character_id'] = Variable<String>(characterId);
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  CharacterNamesCompanion toCompanion(bool nullToAbsent) {
+    return CharacterNamesCompanion(
+      characterId: Value(characterId),
+      name: Value(name),
+    );
+  }
+
+  factory CharacterNameEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CharacterNameEntry(
+      characterId: serializer.fromJson<String>(json['characterId']),
+      name: serializer.fromJson<String>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'characterId': serializer.toJson<String>(characterId),
+      'name': serializer.toJson<String>(name),
+    };
+  }
+
+  CharacterNameEntry copyWith({String? characterId, String? name}) =>
+      CharacterNameEntry(
+        characterId: characterId ?? this.characterId,
+        name: name ?? this.name,
+      );
+  CharacterNameEntry copyWithCompanion(CharacterNamesCompanion data) {
+    return CharacterNameEntry(
+      characterId: data.characterId.present
+          ? data.characterId.value
+          : this.characterId,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CharacterNameEntry(')
+          ..write('characterId: $characterId, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(characterId, name);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CharacterNameEntry &&
+          other.characterId == this.characterId &&
+          other.name == this.name);
+}
+
+class CharacterNamesCompanion extends UpdateCompanion<CharacterNameEntry> {
+  final Value<String> characterId;
+  final Value<String> name;
+  final Value<int> rowid;
+  const CharacterNamesCompanion({
+    this.characterId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CharacterNamesCompanion.insert({
+    required String characterId,
+    required String name,
+    this.rowid = const Value.absent(),
+  }) : characterId = Value(characterId),
+       name = Value(name);
+  static Insertable<CharacterNameEntry> custom({
+    Expression<String>? characterId,
+    Expression<String>? name,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (characterId != null) 'character_id': characterId,
+      if (name != null) 'name': name,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CharacterNamesCompanion copyWith({
+    Value<String>? characterId,
+    Value<String>? name,
+    Value<int>? rowid,
+  }) {
+    return CharacterNamesCompanion(
+      characterId: characterId ?? this.characterId,
+      name: name ?? this.name,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (characterId.present) {
+      map['character_id'] = Variable<String>(characterId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CharacterNamesCompanion(')
+          ..write('characterId: $characterId, ')
+          ..write('name: $name, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -2401,6 +2734,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BadgesTable badges = $BadgesTable(this);
   late final $RunBadgesTable runBadges = $RunBadgesTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $CharacterNamesTable characterNames = $CharacterNamesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2412,6 +2746,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     badges,
     runBadges,
     settings,
+    characterNames,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2455,6 +2790,7 @@ typedef $$RunsTableCreateCompanionBuilder = RunsCompanion Function({
   Value<double?> avgPaceSPerKm,
   Value<String?> weather,
   Value<String?> thumbnailPath,
+  Value<String> characterId,
   Value<String> status,
   Value<int> rowid,
 });
@@ -2467,6 +2803,7 @@ typedef $$RunsTableUpdateCompanionBuilder = RunsCompanion Function({
   Value<double?> avgPaceSPerKm,
   Value<String?> weather,
   Value<String?> thumbnailPath,
+  Value<String> characterId,
   Value<String> status,
   Value<int> rowid,
 });
@@ -2582,6 +2919,11 @@ class $$RunsTableFilterComposer extends Composer<_$AppDatabase, $RunsTable> {
 
   ColumnFilters<String> get thumbnailPath => $composableBuilder(
     column: $table.thumbnailPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get characterId => $composableBuilder(
+    column: $table.characterId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2715,6 +3057,11 @@ class $$RunsTableOrderingComposer extends Composer<_$AppDatabase, $RunsTable> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get characterId => $composableBuilder(
+    column: $table.characterId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -2759,6 +3106,11 @@ class $$RunsTableAnnotationComposer
 
   GeneratedColumn<String> get thumbnailPath => $composableBuilder(
     column: $table.thumbnailPath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get characterId => $composableBuilder(
+    column: $table.characterId,
     builder: (column) => column,
   );
 
@@ -2882,6 +3234,7 @@ class $$RunsTableTableManager
                 Value<double?> avgPaceSPerKm = const Value.absent(),
                 Value<String?> weather = const Value.absent(),
                 Value<String?> thumbnailPath = const Value.absent(),
+                Value<String> characterId = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RunsCompanion(
@@ -2893,6 +3246,7 @@ class $$RunsTableTableManager
                 avgPaceSPerKm: avgPaceSPerKm,
                 weather: weather,
                 thumbnailPath: thumbnailPath,
+                characterId: characterId,
                 status: status,
                 rowid: rowid,
               ),
@@ -2906,6 +3260,7 @@ class $$RunsTableTableManager
                 Value<double?> avgPaceSPerKm = const Value.absent(),
                 Value<String?> weather = const Value.absent(),
                 Value<String?> thumbnailPath = const Value.absent(),
+                Value<String> characterId = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RunsCompanion.insert(
@@ -2917,6 +3272,7 @@ class $$RunsTableTableManager
                 avgPaceSPerKm: avgPaceSPerKm,
                 weather: weather,
                 thumbnailPath: thumbnailPath,
+                characterId: characterId,
                 status: status,
                 rowid: rowid,
               ),
@@ -4372,12 +4728,14 @@ typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
   Value<int> id,
   Value<int?> onboardingCompletedAt,
   Value<int> replayPlayCount,
+  Value<String> selectedCharacterId,
   Value<String?> characterName,
 });
 typedef $$SettingsTableUpdateCompanionBuilder = SettingsCompanion Function({
   Value<int> id,
   Value<int?> onboardingCompletedAt,
   Value<int> replayPlayCount,
+  Value<String> selectedCharacterId,
   Value<String?> characterName,
 });
 
@@ -4402,6 +4760,11 @@ class $$SettingsTableFilterComposer
 
   ColumnFilters<int> get replayPlayCount => $composableBuilder(
     column: $table.replayPlayCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get selectedCharacterId => $composableBuilder(
+    column: $table.selectedCharacterId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4435,6 +4798,11 @@ class $$SettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get selectedCharacterId => $composableBuilder(
+    column: $table.selectedCharacterId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get characterName => $composableBuilder(
     column: $table.characterName,
     builder: (column) => ColumnOrderings(column),
@@ -4460,6 +4828,11 @@ class $$SettingsTableAnnotationComposer
 
   GeneratedColumn<int> get replayPlayCount => $composableBuilder(
     column: $table.replayPlayCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get selectedCharacterId => $composableBuilder(
+    column: $table.selectedCharacterId,
     builder: (column) => column,
   );
 
@@ -4500,11 +4873,13 @@ class $$SettingsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int?> onboardingCompletedAt = const Value.absent(),
                 Value<int> replayPlayCount = const Value.absent(),
+                Value<String> selectedCharacterId = const Value.absent(),
                 Value<String?> characterName = const Value.absent(),
               }) => SettingsCompanion(
                 id: id,
                 onboardingCompletedAt: onboardingCompletedAt,
                 replayPlayCount: replayPlayCount,
+                selectedCharacterId: selectedCharacterId,
                 characterName: characterName,
               ),
           createCompanionCallback:
@@ -4512,11 +4887,13 @@ class $$SettingsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int?> onboardingCompletedAt = const Value.absent(),
                 Value<int> replayPlayCount = const Value.absent(),
+                Value<String> selectedCharacterId = const Value.absent(),
                 Value<String?> characterName = const Value.absent(),
               }) => SettingsCompanion.insert(
                 id: id,
                 onboardingCompletedAt: onboardingCompletedAt,
                 replayPlayCount: replayPlayCount,
+                selectedCharacterId: selectedCharacterId,
                 characterName: characterName,
               ),
           withReferenceMapper: (p0) => p0
@@ -4541,6 +4918,157 @@ typedef $$SettingsTableProcessedTableManager =
       Setting,
       PrefetchHooks Function()
     >;
+typedef $$CharacterNamesTableCreateCompanionBuilder =
+    CharacterNamesCompanion Function({
+      required String characterId,
+      required String name,
+      Value<int> rowid,
+    });
+typedef $$CharacterNamesTableUpdateCompanionBuilder =
+    CharacterNamesCompanion Function({
+      Value<String> characterId,
+      Value<String> name,
+      Value<int> rowid,
+    });
+
+class $$CharacterNamesTableFilterComposer
+    extends Composer<_$AppDatabase, $CharacterNamesTable> {
+  $$CharacterNamesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get characterId => $composableBuilder(
+    column: $table.characterId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CharacterNamesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CharacterNamesTable> {
+  $$CharacterNamesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get characterId => $composableBuilder(
+    column: $table.characterId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CharacterNamesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CharacterNamesTable> {
+  $$CharacterNamesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get characterId => $composableBuilder(
+    column: $table.characterId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+}
+
+class $$CharacterNamesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CharacterNamesTable,
+          CharacterNameEntry,
+          $$CharacterNamesTableFilterComposer,
+          $$CharacterNamesTableOrderingComposer,
+          $$CharacterNamesTableAnnotationComposer,
+          $$CharacterNamesTableCreateCompanionBuilder,
+          $$CharacterNamesTableUpdateCompanionBuilder,
+          (
+            CharacterNameEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $CharacterNamesTable,
+              CharacterNameEntry
+            >,
+          ),
+          CharacterNameEntry,
+          PrefetchHooks Function()
+        > {
+  $$CharacterNamesTableTableManager(
+    _$AppDatabase db,
+    $CharacterNamesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CharacterNamesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CharacterNamesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CharacterNamesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> characterId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CharacterNamesCompanion(
+                characterId: characterId,
+                name: name,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String characterId,
+                required String name,
+                Value<int> rowid = const Value.absent(),
+              }) => CharacterNamesCompanion.insert(
+                characterId: characterId,
+                name: name,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CharacterNamesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CharacterNamesTable,
+      CharacterNameEntry,
+      $$CharacterNamesTableFilterComposer,
+      $$CharacterNamesTableOrderingComposer,
+      $$CharacterNamesTableAnnotationComposer,
+      $$CharacterNamesTableCreateCompanionBuilder,
+      $$CharacterNamesTableUpdateCompanionBuilder,
+      (
+        CharacterNameEntry,
+        BaseReferences<_$AppDatabase, $CharacterNamesTable, CharacterNameEntry>,
+      ),
+      CharacterNameEntry,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4556,4 +5084,6 @@ class $AppDatabaseManager {
       $$RunBadgesTableTableManager(_db, _db.runBadges);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$CharacterNamesTableTableManager get characterNames =>
+      $$CharacterNamesTableTableManager(_db, _db.characterNames);
 }

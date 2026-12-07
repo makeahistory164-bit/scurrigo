@@ -14,6 +14,7 @@ part 'database.g.dart';
     Badges,
     RunBadges,
     Settings,
+    CharacterNames,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -21,7 +22,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'scurrigo'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -38,6 +39,16 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(settings);
       } else if (from < 4) {
         await migrator.addColumn(settings, settings.characterName);
+      }
+      if (from < 5) {
+        await migrator.addColumn(runs, runs.characterId);
+        if (from >= 3) {
+          await migrator.addColumn(settings, settings.selectedCharacterId);
+        }
+        await migrator.createTable(characterNames);
+        await customStatement(
+          "INSERT OR IGNORE INTO character_names (character_id, name) SELECT 'hamster', character_name FROM settings WHERE id = 1 AND character_name IS NOT NULL",
+        );
       }
     },
     beforeOpen: (details) async {

@@ -3,7 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repository/settings_repository.dart';
 import 'hamster_art.dart';
+import 'squirrel_art.dart';
+import 'hedgehog_art.dart';
+import 'guinea_pig_art.dart';
 import 'pixel_sprite.dart';
+import '../store/store_provider.dart';
 
 /// アプリに登場する1匹分の絵。
 ///
@@ -42,8 +46,31 @@ class CharacterCatalog {
     runFrames: HamsterArt.run,
   );
 
-  /// 初回リリースはハムスターのみ。追加はここに並べる。
-  static final List<Character> all = <Character>[hamster];
+  static final squirrel = Character(
+    id: 'squirrel',
+    name: 'リス',
+    front: SquirrelArt.front,
+    runFrames: SquirrelArt.run,
+  );
+  static final hedgehog = Character(
+    id: 'hedgehog',
+    name: 'ハリネズミ',
+    front: HedgehogArt.front,
+    runFrames: HedgehogArt.run,
+  );
+  static final guineaPig = Character(
+    id: 'guineapig',
+    name: 'モルモット',
+    front: GuineaPigArt.front,
+    runFrames: GuineaPigArt.run,
+  );
+
+  static final List<Character> all = <Character>[
+    hamster,
+    squirrel,
+    hedgehog,
+    guineaPig,
+  ];
 
   static Character byId(String? id) {
     for (final character in all) {
@@ -55,14 +82,20 @@ class CharacterCatalog {
   }
 }
 
-/// 表示中のキャラクター。
-///
-/// 選択機能はキャラクターが2匹目になった時点で入れる。そのとき
-/// `runs` に `character_id` 列を足せば、過去のRUNは既定で
-/// ハムスター扱いになり、移行はそれだけで済む。
-final selectedCharacterProvider = Provider<Character>(
-  (ref) => CharacterCatalog.hamster,
-);
+/// 設定された所持キャラ。未購入・返金済みならハムスター。
+final selectedCharacterProvider = Provider<Character>((ref) {
+  final id = ref.watch(appSettingsProvider).valueOrNull?.selectedCharacterId;
+  final owned = ref.watch(ownedCharactersProvider);
+  return owned.any((c) => c.id == id)
+      ? CharacterCatalog.byId(id)
+      : CharacterCatalog.hamster;
+});
+
+/// RevenueCat の entitlement から解決した所持キャラ。
+final ownedCharactersProvider = Provider<List<Character>>((ref) {
+  final owned = ref.watch(storeProvider).owned;
+  return CharacterCatalog.all.where((c) => owned.contains(c.id)).toList();
+});
 
 /// 利用者がつけた名前の決まりごと。
 class CharacterName {
@@ -74,6 +107,13 @@ class CharacterName {
   /// 名前の候補。思いつかない人のための例。
   static const List<String> suggestions = ['ハム太', 'もち', 'きなこ', 'ころ', 'だいふく'];
 
+  static List<String> forCharacter(String id) => switch (id) {
+    'squirrel' => ['くるみ', 'どんぐり', 'しま', 'こはく', 'りすけ'],
+    'hedgehog' => ['はり', 'つん', 'まろん', 'はりまる', 'ぽん'],
+    'guineapig' => ['もる', 'もこ', 'ぷい', 'こむぎ', 'もる太'],
+    _ => suggestions,
+  };
+
   static bool isValid(String name) {
     final trimmed = name.trim();
     return trimmed.isNotEmpty && trimmed.characters.length <= maxLength;
@@ -82,9 +122,23 @@ class CharacterName {
 
 /// 画面に出すキャラクターの名前。名前が未設定ならキャラクター名で代用する。
 final characterNameProvider = Provider<String>((ref) {
-  final custom = ref.watch(appSettingsProvider).valueOrNull?.characterName;
+  return ref.watch(
+    characterNameForProvider(ref.watch(selectedCharacterProvider).id),
+  );
+});
+
+final characterNamesProvider = StreamProvider<Map<String, String>>(
+  (ref) => ref.watch(settingsRepositoryProvider).watchCharacterNames(),
+);
+
+final characterNameForProvider = Provider.family<String, String>((ref, id) {
+  final custom =
+      ref.watch(characterNamesProvider).valueOrNull?[id] ??
+      (id == 'hamster'
+          ? ref.watch(appSettingsProvider).valueOrNull?.characterName
+          : null);
   if (custom != null && custom.isNotEmpty) {
     return custom;
   }
-  return ref.watch(selectedCharacterProvider).name;
+  return CharacterCatalog.byId(id).name;
 });

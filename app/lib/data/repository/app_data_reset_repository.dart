@@ -28,6 +28,7 @@ class AppDataResetRepository {
       await database.delete(database.routePoints).go();
       await database.delete(database.runPolylineSimplified).go();
       await database.delete(database.runs).go();
+      await database.delete(database.characterNames).go();
       await database.delete(database.settings).go();
     });
     await _deleteThumbnailDirectory();

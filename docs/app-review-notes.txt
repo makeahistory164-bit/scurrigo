@@ -1,0 +1,32 @@
+Thank you for reviewing SCURRIGO. Below is the information requested under Guideline 2.1.
+
+1. Screen recording
+A screen recording captured on a physical iPhone running the latest iOS, starting from app launch, is attached to this submission (scurrigo-review.mp4).
+
+2. Purpose, target audience, and the problem it solves
+SCURRIGO is a GPS running and walking log for people who want to build an exercise habit but find it hard to keep going, especially beginners and people who feel pressured by pace and ranking-focused fitness apps. Plain numbers rarely motivate them. SCURRIGO turns each run or walk into a small adventure: after finishing, a pixel-art hamster replays the user's own route, and each run is saved as an adventure card with badges. The value is making the next run something to look forward to, without competition.
+
+3. How to use the main features
+- No account or login is required. The app is usable immediately after launch.
+- Allow location access when asked. Tap "RUN START" on the home screen, wait for the countdown, move a short distance outdoors, then tap "FINISH". GPS needs real movement, so please test outdoors if possible.
+- After finishing: the route replay ("RUN REPLAY") plays, then the summary screen appears. "SHARE YOUR RUN" creates a shareable image; the photo background can be chosen from the library or taken with the camera.
+- Past runs: "コレクション" (Collection) and "バッジ" (Badges) on the home screen.
+- In-App Purchases (non-consumable): tap the fenced meadow on the home screen, or Settings > "なかま" (Friends). Choose the squirrel, hedgehog, or guinea pig, or the set of three, and tap "この子をお迎えする" / "3匹ともお迎えする" (purchase). A purchased character can be selected as the running companion. "購入を復元" (Restore Purchases) is at the bottom of the same screen.
+- Purchases only unlock character artwork and names. All recording, replay, and sharing features are free.
+- No sample files or credentials are needed.
+
+4. External services
+- Apple StoreKit: payment processing for In-App Purchases.
+- RevenueCat (purchases_flutter SDK): purchase validation and restore. It uses an anonymous app user ID only; no name, email, location, or run data is sent.
+- Apple Core Location: GPS on the device. Location data and run records are stored only on the device and never sent to any server.
+No other servers, analytics, advertising, or AI services are used.
+
+5. Regional differences
+The app is distributed in Japan only and the interface is in Japanese. Its features and content are the same everywhere it is available.
+
+6. Regulated industry / third-party material
+The app does not operate in a regulated industry and does not provide medical advice. All characters and artwork are original works created by the developer. No protected third-party material is included.
+
+Permissions
+- Background location is used only between RUN START and FINISH, so recording continues while the screen is off. Location is never collected outside a run.
+- Camera is used only when the user chooses to take a background photo in SHARE YOUR RUN. Photos are not saved or sent anywhere.

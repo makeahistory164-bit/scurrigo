@@ -8,6 +8,7 @@ import '../../core/geo/route_filter.dart';
 import '../../core/run_timer.dart';
 import '../../data/repository/run_repository.dart';
 import 'location_service.dart';
+import '../character/character.dart';
 
 final runSessionControllerProvider =
     NotifierProvider<RunSessionController, RunSessionState>(
@@ -46,6 +47,7 @@ class RunSessionController extends Notifier<RunSessionState> {
   Future<void> _pendingPointWrite = Future.value();
 
   String? _runId;
+  String _characterId = 'hamster';
   DateTime? _startedAt;
   DateTime? _lastLocationAt;
   int _nextSeq = 0;
@@ -92,6 +94,7 @@ class RunSessionController extends Notifier<RunSessionState> {
     }
 
     _resetInMemoryRun();
+    _characterId = ref.read(selectedCharacterProvider).id;
     final generation = ++_sessionGeneration;
     _measuringStarted = Completer<void>();
     _countdownRemaining = ref.read(runCountdownSecondsProvider);
@@ -164,7 +167,7 @@ class RunSessionController extends Notifier<RunSessionState> {
           final now = DateTime.now().toUtc();
           final runId = await ref
               .read(runRepositoryProvider)
-              .createRun(startedAt: now);
+              .createRun(startedAt: now, characterId: _characterId);
           if (generation != _sessionGeneration) {
             // 作っている間に中止された。行を残さない。
             await ref.read(runRepositoryProvider).discardRun(runId);
@@ -236,6 +239,7 @@ class RunSessionController extends Notifier<RunSessionState> {
     final now = DateTime.now().toUtc();
     _resetInMemoryRun();
     _runId = runId;
+    _characterId = details.summary.characterId;
     _startedAt = details.summary.startedAt.toUtc();
     _allPoints = details.routePoints.map((point) => point.point).toList();
     _validPoints = details.validPoints;
@@ -479,6 +483,7 @@ class RunSessionController extends Notifier<RunSessionState> {
     state = RunSessionState(
       status: status,
       runId: _runId,
+      characterId: _characterId,
       startedAt: _startedAt,
       elapsed: elapsed,
       distanceMeters: _distanceMeters,
@@ -552,6 +557,7 @@ class RunSessionState {
   const RunSessionState({
     this.status = RunSessionStatus.idle,
     this.runId,
+    this.characterId = 'hamster',
     this.startedAt,
     this.elapsed = Duration.zero,
     this.distanceMeters = 0,
@@ -568,6 +574,7 @@ class RunSessionState {
 
   final RunSessionStatus status;
   final String? runId;
+  final String characterId;
   final DateTime? startedAt;
   final Duration elapsed;
   final double distanceMeters;
@@ -615,6 +622,7 @@ class RunSessionState {
     return RunSessionState(
       status: status ?? this.status,
       runId: runId ?? this.runId,
+      characterId: characterId,
       startedAt: startedAt ?? this.startedAt,
       elapsed: elapsed ?? this.elapsed,
       distanceMeters: distanceMeters ?? this.distanceMeters,

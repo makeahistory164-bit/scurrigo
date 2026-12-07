@@ -34,6 +34,8 @@
 	<string>RUN中の軌跡を記録し、ハムスターのリプレイを表示するために位置情報を使用します。RUN中に画面を消しても記録が途切れないようにするためだけに使います。</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>RUN中の軌跡を記録し、ハムスターのリプレイを表示するために位置情報を使用します。</string>
+	<key>NSCameraUsageDescription</key>
+	<string>SHARE YOUR RUN の背景にする写真を撮影するために使用します。撮影した写真は端末の中だけで使います。</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>SHARE YOUR RUN で作った画像を写真に保存するために使用します。</string>
 	<key>UIApplicationSceneManifest</key>

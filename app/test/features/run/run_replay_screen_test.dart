@@ -21,7 +21,7 @@ void main() {
             settingsRepositoryProvider.overrideWithValue(settingsRepository),
             // 名前は settings の監視ストリームから来るが、ここでは再生回数だけを
             // 見たいので固定値にする（drift の監視が fake async に残るため）。
-            characterNameProvider.overrideWithValue('ハム太'),
+            characterNameForProvider('hamster').overrideWithValue('ハム太'),
           ],
           child: MaterialApp(home: RunReplayScreen(details: _details())),
         ),
